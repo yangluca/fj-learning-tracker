@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>法金實習 · 學習進度</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Space Grotesk',-apple-system,sans-serif;
+    background:#fff;color:#0a0a0a;line-height:1.6;
+    padding:32px 24px;max-width:1200px;margin:0 auto
+  }
+  @media(max-width:700px){body{padding:16px 12px}}
+
+  /* ── Header ── */
+  .header{margin-bottom:20px}
+  .header h1{font-size:24px;font-weight:600;letter-spacing:-.2px}
+  .header .sub{font-size:12px;color:#a0a0a0;margin-top:2px}
+  .header .date-tag{font-size:10px;color:#c0c0c0;text-transform:uppercase;letter-spacing:.5px;margin-top:8px}
+  .header .date-tag span{color:#0a0a0a;font-weight:500}
+  .header .edit-hint{font-size:10px;color:#d0d0d0;margin-top:2px}
+
+  /* ── Progress Bar ── */
+  .progress-wrap{background:#f5f5f5;border-radius:20px;height:20px;position:relative;margin-bottom:28px;overflow:hidden}
+  .progress-fill{height:100%;background:#0a0a0a;border-radius:20px;transition:width .5s cubic-bezier(.16,1,.3,1);width:0%;min-width:0}
+  .progress-label{
+    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;
+    color:#fff;mix-blend-mode:difference;white-space:nowrap
+  }
+
+  /* ── Summary row ── */
+  .summary-row{display:flex;gap:12px;margin-bottom:28px;flex-wrap:wrap}
+  .summary-card{flex:1;min-width:100px;background:#f5f5f5;border-radius:6px;padding:16px 14px 12px}
+  .summary-card .num{font-size:28px;font-weight:600;line-height:1.1}
+  .summary-card .label{font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:#a0a0a0;margin-top:2px}
+
+  /* ── Tabs ── */
+  .tabs{display:flex;gap:2px;margin-bottom:0;overflow-x:auto;border-bottom:1px solid #e8e8e8;flex-wrap:nowrap}
+  .tab{
+    flex-shrink:0;padding:10px 16px;font-size:11px;font-weight:500;
+    text-transform:uppercase;letter-spacing:.5px;color:#a0a0a0;
+    cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;
+    user-select:none;white-space:nowrap
+  }
+  .tab:hover{color:#6a6a6a}
+  .tab.active{color:#0a0a0a;border-bottom-color:#0a0a0a}
+
+  /* ── Tab Content ── */
+  .tab-content{display:none;padding-top:28px}
+  .tab-content.active{display:block}
+
+  /* ── Overview: Timeline ── */
+  .section-title{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.8px;color:#a0a0a0;margin-bottom:12px}
+  .timeline{position:relative;margin-bottom:36px}
+  .timeline::before{content:'';position:absolute;left:15px;top:0;bottom:0;width:1px;background:#e0e0e0}
+  .tl-item{position:relative;padding-left:48px;padding-bottom:24px}
+  .tl-item:last-child{padding-bottom:0}
+  .tl-dot{position:absolute;left:8px;top:2px;width:16px;height:16px;border-radius:50%;background:#e8e8e8;border:2px solid #fff;z-index:1}
+  .tl-dot.done{background:#0a0a0a}
+  .tl-dot.active{background:#fff;border:3px solid #0a0a0a;box-shadow:0 0 0 2px #f5f5f5}
+  .tl-dot.pending{background:#e8e8e8}
+  .tl-item .order{font-size:10px;font-weight:500;letter-spacing:.4px;color:#a0a0a0;margin-bottom:1px}
+  .tl-item h3{font-size:14px;font-weight:600;margin-bottom:2px}
+  .tl-item .meta{font-size:11px;color:#a0a0a0;display:flex;gap:12px;flex-wrap:wrap}
+  .tl-item .desc{font-size:12px;color:#6a6a6a;margin-top:4px;max-width:560px}
+  .tl-item .status-tag{display:inline-block;font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:.6px;padding:2px 8px;border-radius:10px;margin-top:6px}
+  .status-tag.done{background:#f0f0f0;color:#0a0a0a;border:1px solid #e0e0e0}
+  .status-tag.active{background:#0a0a0a;color:#fff;border:1px solid #0a0a0a}
+  .status-tag.pending{background:#f5f5f5;color:#c0c0c0;border:1px solid #e8e8e8}
+
+  /* ── Knowledge Graph ── */
+  .kg-wrap{background:#fafafa;border:1px solid #e8e8e8;border-radius:6px;padding:24px 16px;margin-bottom:36px;overflow-x:auto}
+  .kg{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:500px}
+  .kg-row{display:flex;align-items:center;justify-content:center;gap:6px;width:100%}
+  .kg-box{background:#fff;border:1px solid #e0e0e0;border-radius:4px;padding:8px 14px;font-size:11px;font-weight:500;text-align:center;flex-shrink:0}
+  .kg-arrow{font-size:12px;color:#c0c0c0;flex-shrink:0}
+
+  /* ── Document Table ── */
+  .dtable{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:36px}
+  .dtable th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:#a0a0a0;font-weight:500;padding:8px 10px 6px 10px;border-bottom:1px solid #e8e8e8}
+  .dtable td{padding:8px 10px;border-bottom:1px solid #f0f0f0;vertical-align:top}
+  .dtable tr:last-child td{border-bottom:none}
+  .doc-badge{display:inline-block;font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:.6px;padding:1px 7px;border-radius:8px}
+  .doc-badge.done{background:#f0f0f0;color:#0a0a0a;border:1px solid #e0e0e0}
+  .doc-badge.active{background:#0a0a0a;color:#fff;border:1px solid #0a0a0a}
+  .doc-badge.pending{background:#f5f5f5;color:#c0c0c0;border:1px solid #e8e8e8}
+  .tag{display:inline-block;font-size:9px;padding:1px 5px;border-radius:3px;background:#f5f5f5;color:#6a6a6a;margin:1px 1px}
+  .edit-status{
+    display:inline-flex;align-items:center;gap:4px;
+    font-size:9px;cursor:pointer;color:#c0c0c0;padding:2px 6px;border-radius:4px;
+    transition:all .15s;user-select:none
+  }
+  .edit-status:hover{background:#f0f0f0;color:#0a0a0a}
+
+  /* ── Q&A Notebook ── */
+  .qa-header{margin-bottom:16px}
+  .qa-header h2{font-size:18px;font-weight:600}
+  .qa-header .qa-meta{font-size:11px;color:#a0a0a0;margin-top:2px}
+  .qa-header .qa-count{font-size:11px;color:#a0a0a0;margin-top:2px}
+
+  .qa-card{
+    border:1px solid #e8e8e8;border-radius:6px;margin-bottom:10px;
+    transition:border-color .15s,box-shadow .15s;
+    overflow:hidden
+  }
+  .qa-card:hover{border-color:#d0d0d0}
+  .qa-card.open{border-color:#0a0a0a}
+
+  .qa-q{
+    display:flex;align-items:center;gap:10px;padding:12px 14px;
+    cursor:pointer;user-select:none;transition:background .12s
+  }
+  .qa-q:hover{background:#fafafa}
+  .qa-q .arrow{font-size:10px;color:#c0c0c0;transition:transform .2s;flex-shrink:0;width:14px;text-align:center}
+  .qa-card.open .qa-q .arrow{transform:rotate(90deg)}
+  .qa-q .q-text{flex:1;font-size:13px;font-weight:500;line-height:1.4}
+  .qa-q .q-prio{font-size:10px;font-weight:500;padding:1px 6px;border-radius:3px;flex-shrink:0}
+  .q-prio.high{background:#f5f0f0;color:#a04040}
+  .q-prio.med{background:#f5f3e8;color:#a09040}
+  .q-prio.low{background:#f0f0f0;color:#a0a0a0}
+  .qa-q .q-note{font-size:10px;color:#c0c0c0;flex-shrink:0}
+
+  .qa-body{display:none;padding:0 14px 14px 38px;font-size:12px}
+  .qa-card.open .qa-body{display:block}
+
+  .qa-field{margin-top:10px}
+  .qa-field .field-label{
+    font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.5px;
+    color:#a0a0a0;margin-bottom:4px
+  }
+  .qa-field .field-label .target{color:#0a0a0a}
+  .qa-field textarea{
+    width:100%;min-height:48px;font-family:'Space Grotesk',sans-serif;
+    font-size:12px;border:1px solid #e8e8e8;border-radius:4px;
+    padding:8px 10px;resize:vertical;outline:none;transition:border-color .15s
+  }
+  .qa-field textarea:focus{border-color:#0a0a0a}
+  .qa-field textarea.filled{border-color:#d0d0d0;background:#fafafa}
+
+  .qa-empty{padding:24px;text-align:center;color:#c0c0c0;font-size:13px;border:1px dashed #e8e8e8;border-radius:6px}
+
+  /* ── Checklist ── */
+  .checklist{margin-bottom:36px}
+  .check-item{
+    display:flex;align-items:center;gap:10px;padding:8px 0;
+    border-bottom:1px solid #f0f0f0;cursor:pointer;user-select:none
+  }
+  .check-item:last-child{border-bottom:none}
+  .check-box{
+    width:16px;height:16px;border:2px solid #d0d0d0;border-radius:3px;
+    flex-shrink:0;display:flex;align-items:center;justify-content:center;
+    transition:all .12s
+  }
+  .check-item.done .check-box{background:#0a0a0a;border-color:#0a0a0a}
+  .check-item.done .check-box::after{content:'✓';color:#fff;font-size:10px;font-weight:700}
+  .check-item .check-label{font-size:12px;flex:1}
+  .check-item.done .check-label{color:#c0c0c0;text-decoration:line-through}
+
+  /* ── Quick Note ── */
+  .quick-note-wrap{margin-bottom:36px}
+  .quick-note-wrap h3{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.8px;color:#a0a0a0;margin-bottom:8px}
+  .quick-note-wrap textarea{
+    width:100%;min-height:60px;font-family:'Space Grotesk',sans-serif;
+    font-size:12px;border:1px solid #e0e0e0;border-radius:4px;
+    padding:10px;resize:vertical;outline:none;transition:border-color .15s
+  }
+  .quick-note-wrap textarea:focus{border-color:#0a0a0a}
+
+  /* ── Footer ── */
+  .footer{border-top:1px solid #e8e8e8;padding-top:14px;font-size:10px;color:#c0c0c0;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+  .footer a{color:#a0a0a0;text-decoration:none}
+  .footer a:hover{color:#0a0a0a}
+  .footer .hint{font-size:9px;color:#d0d0d0}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>法金實習 · 學習進度</h1>
+  <div class="sub">法人金融部門 — 授信／徵信／風險管理</div>
+  <div class="date-tag"><span id="today"></span></div>
+  <div class="edit-hint">✎ 點擊答案直接編輯 · 編輯 data.json 可永久修改</div>
+</div>
+
+<!-- Progress Bar -->
+<div class="progress-wrap"><div class="progress-fill" id="progressFill"><div class="progress-label" id="progressLabel">0%</div></div></div>
+
+<!-- Summary -->
+<div class="summary-row">
+  <div class="summary-card"><div class="num" id="doneCount">0</div><div class="label">已完成</div></div>
+  <div class="summary-card"><div class="num" id="readingCount">0</div><div class="label">閱讀中</div></div>
+  <div class="summary-card"><div class="num" id="pendingCount">6</div><div class="label">待開始</div></div>
+  <div class="summary-card"><div class="num" id="questionCount">0</div><div class="label">提問數</div></div>
+  <div class="summary-card"><div class="num" id="answeredCount">0</div><div class="label">已回答</div></div>
+</div>
+
+<!-- Tabs -->
+<div class="tabs" id="tabBar"></div>
+
+<!-- ─── TAB: Overview ─── -->
+<div class="tab-content" id="tab-overview">
+  <div class="section-title">閱讀時程</div>
+  <div class="timeline" id="timeline"></div>
+
+  <div class="section-title">核心概念關聯</div>
+  <div class="kg-wrap">
+    <div class="kg">
+      <div class="kg-row">
+        <div class="kg-box" style="border-color:#0a0a0a;">信用評等辦法</div><div class="kg-arrow">→</div><div class="kg-box">評等結果</div>
+      </div>
+      <div class="kg-row">
+        <div class="kg-box">徵信作業 (KYC)</div><div class="kg-arrow">→</div>
+        <div class="kg-box" style="border-color:#0a0a0a;">授信方案設計</div><div class="kg-arrow">←</div><div class="kg-box">三查制度</div>
+      </div>
+      <div class="kg-arrow">↓</div>
+      <div class="kg-row"><div class="kg-box">財務分析與報告</div></div>
+      <div class="kg-arrow">↓</div>
+      <div class="kg-row"><div class="kg-box">授信風險管理政策</div></div>
+    </div>
+  </div>
+
+  <div class="section-title">文件一覽</div>
+  <table class="dtable" id="docTable"></table>
+
+  <div class="section-title">學習里程碑</div>
+  <div class="checklist" id="checklist"></div>
+
+  <div class="quick-note-wrap">
+    <h3>隨手筆記</h3>
+    <textarea id="quickNote" placeholder="打字記錄心得、疑問、重點摘要⋯（自動存於本機）"></textarea>
+  </div>
+</div>
+
+<!-- ─── TAB: shared Q&A template ─── -->
+<div id="qaTemplate" style="display:none;"></div>
+
+<!-- Footer -->
+<div class="footer">
+  <span>法金實習學習管理系統</span>
+  <span>
+    <a href="#" id="exportBtn">匯出備份</a> ·
+    <a href="#" id="importTrigger">匯入備份</a> ·
+    <a href="data.json" target="_blank">編輯 data.json</a>
+  </span>
+  <span class="hint">答案自動存於瀏覽器 · 點編輯 data.json 可永久寫入 data.json</span>
+</div>
+<input type="file" id="importFile" accept=".json" style="display:none">
+
+<script>
+// ═══════════════════════════════════════
+// DATA LAYER
+// ═══════════════════════════════════════
+let DATA = null;  // loaded from data.json
+
+async function loadData() {
+  const r = await fetch('data.json?_=' + Date.now());
+  DATA = await r.json();
+  mergeSaved();
+  render();
+}
+
+// ── localStorage save/restore ──
+function mergeSaved() {
+  try {
+    const raw = localStorage.getItem('fjData');
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    // Merge document question answers
+    if (saved.documents && DATA.documents) {
+      DATA.documents.forEach((doc,i) => {
+        const sd = saved.documents[i];
+        if (!sd) return;
+        // Status
+        if (sd.status) doc.status = sd.status;
+        // Questions
+        if (sd.questions && doc.questions) {
+          doc.questions.forEach((q,j) => {
+            const sq = sd.questions[j];
+            if (!sq) return;
+            if (sq.ans !== undefined) q.ans = sq.ans;
+            if (sq.ai !== undefined) q.ai = sq.ai;
+          });
+        }
+      });
+    }
+    // General
+    if (saved.generalQuestions && DATA.generalQuestions) {
+      DATA.generalQuestions.forEach((q,i) => {
+        const sq = saved.generalQuestions[i];
+        if (!sq) return;
+        if (sq.ans !== undefined) q.ans = sq.ans;
+        if (sq.ai !== undefined) q.ai = sq.ai;
+      });
+    }
+    // Milestones
+    if (saved.milestones && DATA.milestones) {
+      DATA.milestones.forEach((m,i) => {
+        if (saved.milestones[i] !== undefined) m.done = saved.milestones[i].done;
+      });
+    }
+    // Quick note
+    if (saved.quickNote !== undefined) DATA._quickNote = saved.quickNote;
+  } catch(e) {}
+}
+
+function saveToLocal() {
+  try {
+    const obj = {
+      documents: DATA.documents.map(d => ({
+        status: d.status,
+        questions: d.questions.map(q => ({ ans: q.ans, ai: q.ai }))
+      })),
+      generalQuestions: DATA.generalQuestions.map(q => ({ ans: q.ans, ai: q.ai })),
+      milestones: DATA.milestones.map(m => ({ done: m.done })),
+      quickNote: document.getElementById('quickNote')?.value || ''
+    };
+    localStorage.setItem('fjData', JSON.stringify(obj));
+  } catch(e) {}
+}
+
+// ── Export/Import ──
+function exportBackup() {
+  const obj = {
+    exported: new Date().toISOString(),
+    documents: DATA.documents.map(d => ({
+      status: d.status,
+      questions: d.questions.map(q => ({ q: q.q, ans: q.ans, ai: q.ai }))
+    })),
+    generalQuestions: DATA.generalQuestions.map(q => ({ q: q.q, ans: q.ans, ai: q.ai })),
+    milestones: DATA.milestones.map(m => ({ label: m.label, done: m.done })),
+    quickNote: document.getElementById('quickNote')?.value || ''
+  };
+  const blob = new Blob([JSON.stringify(obj, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `fj-backup-${Date.now()}.json`; a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importBackup(file) {
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const d = JSON.parse(e.target.result);
+      if (!d.documents) { alert('無效的備份檔案'); return; }
+      DATA.documents.forEach((doc,i) => {
+        const sd = d.documents[i];
+        if (!sd) return;
+        if (sd.status) doc.status = sd.status;
+        if (sd.questions) doc.questions.forEach((q,j) => {
+          const sq = sd.questions[j];
+          if (!sq) return;
+          if (sq.ans !== undefined) q.ans = sq.ans;
+          if (sq.ai !== undefined) q.ai = sq.ai;
+        });
+      });
+      if (d.generalQuestions) DATA.generalQuestions.forEach((q,i) => {
+        const sq = d.generalQuestions[i];
+        if (!sq) return;
+        if (sq.ans !== undefined) q.ans = sq.ans;
+        if (sq.ai !== undefined) q.ai = sq.ai;
+      });
+      if (d.milestones) DATA.milestones.forEach((m,i) => {
+        if (d.milestones[i] !== undefined) m.done = d.milestones[i].done;
+      });
+      if (d.quickNote !== undefined) DATA._quickNote = d.quickNote;
+      saveToLocal();
+      render();
+      alert('匯入完成！');
+    } catch(e) { alert('匯入失敗：' + e.message); }
+  };
+  reader.readAsText(file);
+}
+
+// ═══════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════
+function render() {
+  renderHeader();
+  renderProgress();
+  renderSummary();
+  renderTabs();
+  renderOverviewTab();
+  renderQATabs();
+  renderQuickNote();
+  restoreTab();
+  saveToLocal();
+}
+
+function renderHeader() {
+  document.getElementById('today').textContent = new Date().toLocaleDateString('zh-TW', {
+    year:'numeric', month:'long', day:'numeric', weekday:'long'
+  });
+}
+
+function renderProgress() {
+  const total = DATA.milestones.length;
+  const done = DATA.milestones.filter(m => m.done).length;
+  const pct = total ? Math.round(done/total*100) : 0;
+  const fill = document.getElementById('progressFill');
+  fill.style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = done + '/' + total + ' · ' + pct + '%';
+}
+
+function renderSummary() {
+  const docs = DATA.documents;
+  const done = docs.filter(d => d.status === 'done').length;
+  const reading = docs.filter(d => d.status === 'reading').length;
+  const pending = docs.filter(d => d.status === 'pending').length;
+  const allQ = [...DATA.documents.flatMap(d => d.questions), ...DATA.generalQuestions];
+  const answered = allQ.filter(q => q.ans.trim() || q.ai.trim()).length;
+  document.getElementById('doneCount').textContent = done;
+  document.getElementById('readingCount').textContent = reading;
+  document.getElementById('pendingCount').textContent = pending;
+  document.getElementById('questionCount').textContent = allQ.length;
+  document.getElementById('answeredCount').textContent = answered;
+}
+
+function renderTabs() {
+  const bar = document.getElementById('tabBar');
+  let html = '<div class="tab active" data-tab="overview">總覽</div>';
+  DATA.documents.forEach(d => {
+    html += `<div class="tab" data-tab="doc${d.id}">${d.short}</div>`;
+  });
+  html += '<div class="tab" data-tab="general">綜合</div>';
+  bar.innerHTML = html;
+
+  bar.querySelectorAll('.tab').forEach(el => {
+    el.addEventListener('click', function() {
+      bar.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      this.classList.add('active');
+      document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+      const tabId = 'tab-' + this.dataset.tab;
+      const target = document.getElementById(tabId);
+      if (target) target.classList.add('active');
+      localStorage.setItem('fjActiveTab', this.dataset.tab);
+    });
+  });
+}
+
+function restoreTab() {
+  const saved = localStorage.getItem('fjActiveTab') || 'overview';
+  const tab = document.querySelector(`.tab[data-tab="${saved}"]`);
+  if (tab) tab.click();
+}
+
+// ── Overview Tab ──
+function renderOverviewTab() {
+  // Timeline
+  const tl = document.getElementById('timeline');
+  tl.innerHTML = DATA.documents.map(d => `
+    <div class="tl-item">
+      <div class="tl-dot ${d.status}"></div>
+      <div class="order">文件 ${d.order} / 6</div>
+      <h3>${d.name}</h3>
+      <div class="meta"><span>${d.desc}</span><span class="est">預計 ${d.hours} hr</span></div>
+      <div class="status-tag ${d.status}">${d.status==='done'?'已完成':d.status==='reading'?'閱讀中':'待開始'}</div>
+    </div>
+  `).join('');
+
+  // Table
+  const tbody = document.getElementById('docTable');
+  tbody.innerHTML = DATA.documents.map(d => `
+    <tr>
+      <td>${d.id}</td>
+      <td><strong>${d.name}</strong></td>
+      <td><span class="doc-badge ${d.status}">${d.status==='done'?'已完成':d.status==='reading'?'閱讀中':'待開始'}</span></td>
+      <td>${d.hours}</td>
+      <td>${d.tags.map(t => `<span class="tag">${t}</span>`).join('')}</td>
+      <td>
+        <span class="edit-status" data-doc="${d.id}" data-status="pending">待開始</span>
+        <span class="edit-status" data-doc="${d.id}" data-status="reading">閱讀中</span>
+        <span class="edit-status" data-doc="${d.id}" data-status="done">已完成</span>
+      </td>
+    </tr>
+  `).join('');
+
+  // Status click handlers
+  document.querySelectorAll('.edit-status').forEach(el => {
+    el.addEventListener('click', function() {
+      const docId = parseInt(this.dataset.doc);
+      const status = this.dataset.status;
+      const doc = DATA.documents.find(d => d.id === docId);
+      if (doc) doc.status = status;
+      saveToLocal();
+      render();
+    });
+  });
+
+  // Checklist
+  const cl = document.getElementById('checklist');
+  cl.innerHTML = DATA.milestones.map((m,i) => `
+    <div class="check-item${m.done?' done':''}" data-idx="${i}">
+      <div class="check-box"></div>
+      <span class="check-label">${m.label}</span>
+    </div>
+  `).join('');
+  cl.querySelectorAll('.check-item').forEach(el => {
+    el.addEventListener('click', function() {
+      const idx = parseInt(this.dataset.idx);
+      DATA.milestones[idx].done = !DATA.milestones[idx].done;
+      render();
+    });
+  });
+}
+
+// ── Q&A Tabs ──
+function renderQATabs() {
+  // Per-document tabs
+  DATA.documents.forEach(doc => {
+    const existing = document.getElementById('tab-doc' + doc.id);
+    if (existing) existing.remove();
+
+    const div = document.createElement('div');
+    div.className = 'tab-content';
+    div.id = 'tab-doc' + doc.id;
+    div.innerHTML = buildQAContent(doc.name, doc.questions, 'doc' + doc.id);
+    document.body.appendChild(div); // will be moved by the tab logic
+    // Insert after overview tab content
+    const overview = document.getElementById('tab-overview');
+    overview.parentNode.insertBefore(div, overview.nextSibling);
+  });
+
+  // General tab
+  const existing = document.getElementById('tab-general');
+  if (existing) existing.remove();
+  const genDiv = document.createElement('div');
+  genDiv.className = 'tab-content';
+  genDiv.id = 'tab-general';
+  genDiv.innerHTML = buildQAContent('綜合提問（跨文件）', DATA.generalQuestions, 'general');
+  const lastDoc = document.getElementById('tab-doc' + DATA.documents.length);
+  lastDoc.parentNode.insertBefore(genDiv, lastDoc.nextSibling);
+
+  // Wire up QA cards
+  document.querySelectorAll('.qa-card').forEach(card => {
+    const qId = card.dataset.qid;
+    // Click to expand
+    card.querySelector('.qa-q').addEventListener('click', function(e) {
+      if (e.target.tagName === 'TEXTAREA') return;
+      card.classList.toggle('open');
+    });
+    // Auto-save on textarea input
+    card.querySelectorAll('textarea').forEach(ta => {
+      ta.addEventListener('input', function() {
+        const [type, docKey, idx] = this.dataset.path.split(':');
+        if (type === 'doc') {
+          const docIdx = parseInt(docKey.replace('doc','')) - 1;
+          const qIdx = parseInt(idx);
+          if (this.dataset.field === 'ans') DATA.documents[docIdx].questions[qIdx].ans = this.value;
+          if (this.dataset.field === 'ai') DATA.documents[docIdx].questions[qIdx].ai = this.value;
+        } else if (type === 'general') {
+          const qIdx = parseInt(idx);
+          if (this.dataset.field === 'ans') DATA.generalQuestions[qIdx].ans = this.value;
+          if (this.dataset.field === 'ai') DATA.generalQuestions[qIdx].ai = this.value;
+        }
+        if (this.value.trim()) this.classList.add('filled');
+        else this.classList.remove('filled');
+        saveToLocal();
+        // Update summary
+        renderSummary();
+      });
+    });
+  });
+}
+
+function buildQAContent(title, questions, prefix) {
+  if (!questions || questions.length === 0) {
+    return `<div class="qa-header"><h2>${title}</h2></div><div class="qa-empty">尚無提問</div>`;
+  }
+  let html = `<div class="qa-header">
+    <h2>${title}</h2>
+    <div class="qa-meta">${questions.length} 題提問</div>
+    <div class="qa-count">
+      🔴 ${questions.filter(q=>q.p==='high').length} ·
+      🟡 ${questions.filter(q=>q.p==='med').length} ·
+      🟢 ${questions.filter(q=>q.p==='low').length}
+    </div>
+  </div>`;
+
+  questions.forEach((q, i) => {
+    const prioLabel = q.p === 'high' ? '🔴 必問' : q.p === 'med' ? '🟡 次問' : '🟢 有餘裕';
+    const prioClass = q.p;
+    const hasAns = q.ans.trim() || q.ai.trim();
+    const ansFill = q.ans.trim() ? 'filled' : '';
+    const aiFill = q.ai.trim() ? 'filled' : '';
+    html += `<div class="qa-card${hasAns?' open':''}" data-qid="${prefix}-q${i}">
+      <div class="qa-q">
+        <span class="arrow">▶</span>
+        <span class="q-text">${q.q}</span>
+        <span class="q-prio ${prioClass}">${prioLabel}</span>
+        ${q.note ? `<span class="q-note">${q.note}</span>` : ''}
+      </div>
+      <div class="qa-body">
+        <div class="qa-field">
+          <div class="field-label">📝 給導師的答案</div>
+          <textarea class="${ansFill}" data-path="${prefix}:${i}" data-field="ans" placeholder="填寫你的答案（給導師看）⋯">${q.ans}</textarea>
+        </div>
+        <div class="qa-field">
+          <div class="field-label">🤖 AI 輔助整理</div>
+          <textarea class="${aiFill}" data-path="${prefix}:${i}" data-field="ai" placeholder="用 AI 先查查、整理重點⋯">${q.ai}</textarea>
+        </div>
+      </div>
+    </div>`;
+  });
+  return html;
+}
+
+// ── Quick Note ──
+function renderQuickNote() {
+  const ta = document.getElementById('quickNote');
+  if (DATA._quickNote) ta.value = DATA._quickNote;
+  ta.addEventListener('input', function() {
+    DATA._quickNote = this.value;
+    saveToLocal();
+  });
+}
+
+// ═══════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════
+document.addEventListener('DOMContentLoaded', function() {
+  loadData();
+  document.getElementById('exportBtn').addEventListener('click', function(e) {
+    e.preventDefault(); exportBackup();
+  });
+  document.getElementById('importTrigger').addEventListener('click', function(e) {
+    e.preventDefault();
+    document.getElementById('importFile').click();
+  });
+  document.getElementById('importFile').addEventListener('change', function(e) {
+    if (this.files[0]) importBackup(this.files[0]);
+    this.value = '';
+  });
+});
+</script>
+</body>
+</html>
