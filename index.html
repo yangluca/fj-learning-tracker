@@ -112,6 +112,37 @@
   }
   .expand-all:hover{border-color:#0a0a0a;color:#0a0a0a}
 
+  /* ── Add Card Button ── */
+  .add-card-btn{
+    display:inline-flex;align-items:center;gap:4px;padding:5px 14px;
+    font-size:10px;font-weight:500;letter-spacing:.3px;
+    border:1px solid #e0e0e0;border-radius:16px;cursor:pointer;
+    background:#fff;color:#a0a0a0;user-select:none;transition:all .15s;white-space:nowrap
+  }
+  .add-card-btn:hover{border-color:#0a0a0a;color:#0a0a0a;background:#fafafa}
+
+  /* ── Modal ── */
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.25);z-index:100;align-items:center;justify-content:center}
+  .modal-overlay.active{display:flex}
+  .modal{background:#fff;border-radius:8px;padding:24px;width:90%;max-width:460px;max-height:85vh;overflow-y:auto}
+  .modal h3{font-size:15px;font-weight:600;margin-bottom:4px}
+  .modal .modal-desc{font-size:11px;color:#a0a0a0;margin-bottom:14px}
+  .modal label{display:block;font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:.5px;color:#a0a0a0;margin-bottom:3px;margin-top:10px}
+  .modal label:first-of-type{margin-top:0}
+  .modal select,.modal input,.modal textarea{
+    width:100%;font-family:'Space Grotesk',sans-serif;font-size:12px;
+    border:1px solid #e0e0e0;border-radius:4px;padding:7px 9px;
+    outline:none;transition:border-color .15s;background:#fff
+  }
+  .modal select:focus,.modal input:focus,.modal textarea:focus{border-color:#0a0a0a}
+  .modal textarea{min-height:48px;resize:vertical}
+  .modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+  .modal-btn{padding:7px 16px;font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.4px;
+    border-radius:6px;cursor:pointer;border:1px solid #e0e0e0;background:#fff;color:#0a0a0a;transition:all .12s}
+  .modal-btn:hover{border-color:#0a0a0a}
+  .modal-btn.primary{background:#0a0a0a;color:#fff;border-color:#0a0a0a}
+  .modal-btn.primary:hover{background:#333}
+
   /* ── Architecture ── */
   .section-title{font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.7px;color:#a0a0a0;margin-bottom:10px}
   .arch-section{margin-top:8px;padding-top:24px;border-top:1px solid #e8e8e8}
@@ -160,11 +191,34 @@
 <!-- Filters + Expand -->
 <div class="toolbar">
   <div class="filters" id="filters"></div>
-  <div class="expand-all" id="expandToggle">全部展開</div>
+  <div style="display:flex;gap:6px">
+    <div class="add-card-btn" id="addCardBtn">＋ 新增卡片</div>
+    <div class="expand-all" id="expandToggle">全部展開</div>
+  </div>
 </div>
 
 <!-- Card Grid -->
 <div class="card-grid" id="cardGrid"></div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h3>新增筆記卡片</h3>
+    <div class="modal-desc">填入資料後自動儲存</div>
+    <label>分類</label>
+    <select id="modalCat"></select>
+    <label>標題</label>
+    <input id="modalTitle" placeholder="例如：內部系統與作業效率">
+    <label>提問內容</label>
+    <textarea id="modalQuestion" placeholder="你完整的提問⋯"></textarea>
+    <label>解析／答案 <span style="color:#c0c0c0;font-weight:400;text-transform:none">（選填）</span></label>
+    <textarea id="modalAnswer" placeholder="你的筆記或導師的回答"></textarea>
+    <div class="modal-actions">
+      <div class="modal-btn" id="modalCancel">取消</div>
+      <div class="modal-btn primary" id="modalSave">儲存</div>
+    </div>
+  </div>
+</div>
 
 <!-- Architecture -->
 <div class="arch-section">
@@ -250,6 +304,13 @@ function mergeSaved() {
       }
     }
     if (s.quickNote !== undefined) DATA._quickNote = s.quickNote;
+    // Restore UI-created note items (overrides data.json with saved state)
+    if (s.noteItems && DATA.noteCategories) {
+      s.noteItems.forEach(sCat => {
+        const cat = DATA.noteCategories.find(c => c.name === sCat.name);
+        if (cat) cat.items = sCat.items.map(item => ({ ...item }));
+      });
+    }
   } catch(e) {}
 }
 
@@ -257,9 +318,15 @@ function saveToLocal() {
   try {
     const cards = document.querySelectorAll('.card');
     const order = Array.from(cards).map(c => c.dataset.key);
+    // Save all note items for UI-created cards
+    const items = DATA.noteCategories.map(c => ({
+      name: c.name,
+      items: c.items.map(item => ({ ...item }))
+    }));
     const obj = {
       documents: DATA.documents.map(d => ({ status: d.status })),
       cardOrder: order,
+      noteItems: items,
       quickNote: document.getElementById('quickNote')?.value || ''
     };
     localStorage.setItem('fjData', JSON.stringify(obj));
@@ -418,6 +485,41 @@ function updateExpandLabel() {
   if (btn) btn.textContent = allExpanded ? '全部收合' : '全部展開';
 }
 
+// ── Modal (Add Card) ──
+function showModal() {
+  const sel = document.getElementById('modalCat');
+  sel.innerHTML = DATA.noteCategories.map((c, i) =>
+    `<option value="${i}">${c.short} — ${c.name}</option>`
+  ).join('');
+  document.getElementById('modalTitle').value = '';
+  document.getElementById('modalQuestion').value = '';
+  document.getElementById('modalAnswer').value = '';
+  document.getElementById('modalOverlay').classList.add('active');
+  document.getElementById('modalTitle').focus();
+}
+
+function hideModal() {
+  document.getElementById('modalOverlay').classList.remove('active');
+}
+
+function saveModal() {
+  const catIdx = parseInt(document.getElementById('modalCat').value);
+  const title = document.getElementById('modalTitle').value.trim();
+  const question = document.getElementById('modalQuestion').value.trim();
+  const answer = document.getElementById('modalAnswer').value.trim();
+
+  if (!title || !question) {
+    alert('請至少填入標題與提問內容');
+    return;
+  }
+
+  const cat = DATA.noteCategories[catIdx];
+  cat.items.push({ title, question, answer });
+  hideModal();
+  saveToLocal();
+  render();
+}
+
 // ── Drag & Drop ──
 function initDragDrop(grid) {
   let dragEl = null;
@@ -552,6 +654,17 @@ function renderArchitecture() {
 // ═══════════════════════════════════════
 document.addEventListener('DOMContentLoaded', function() {
   loadData();
+  document.getElementById('addCardBtn').addEventListener('click', showModal);
+  document.getElementById('modalCancel').addEventListener('click', hideModal);
+  document.getElementById('modalSave').addEventListener('click', saveModal);
+  // Close modal on overlay click
+  document.getElementById('modalOverlay').addEventListener('click', function(e) {
+    if (e.target === this) hideModal();
+  });
+  // Enter key in modal title input saves
+  document.getElementById('modalTitle').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') document.getElementById('modalQuestion').focus();
+  });
   document.getElementById('expandToggle').addEventListener('click', function() {
     allExpanded = !allExpanded;
     document.querySelectorAll('.card').forEach(c => c.classList.toggle('open', allExpanded));
