@@ -22,15 +22,6 @@
   .header .date-tag span{color:#0a0a0a;font-weight:500}
   .header .edit-hint{font-size:10px;color:#d0d0d0;margin-top:2px}
 
-  /* ── Progress Bar ── */
-  .progress-wrap{background:#f5f5f5;border-radius:20px;height:20px;position:relative;margin-bottom:28px;overflow:hidden}
-  .progress-fill{height:100%;background:#0a0a0a;border-radius:20px;transition:width .5s cubic-bezier(.16,1,.3,1);width:0%;min-width:0}
-  .progress-label{
-    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
-    font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;
-    color:#fff;mix-blend-mode:difference;white-space:nowrap
-  }
-
   /* ── Summary row ── */
   .summary-row{display:flex;gap:12px;margin-bottom:28px;flex-wrap:wrap}
   .summary-card{flex:1;min-width:100px;background:#f5f5f5;border-radius:6px;padding:16px 14px 12px}
@@ -48,28 +39,10 @@
   .tab:hover{color:#6a6a6a}
   .tab.active{color:#0a0a0a;border-bottom-color:#0a0a0a}
 
-  /* ── Tab Content ── */
-  .tab-content{display:none;padding-top:28px}
-  .tab-content.active{display:block}
-
-  /* ── Overview: Timeline ── */
+  /* ── Q&A Sections ── */
+  .qa-section{display:none}
+  .qa-section.active{display:block}
   .section-title{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.8px;color:#a0a0a0;margin-bottom:12px}
-  .timeline{position:relative;margin-bottom:36px}
-  .timeline::before{content:'';position:absolute;left:15px;top:0;bottom:0;width:1px;background:#e0e0e0}
-  .tl-item{position:relative;padding-left:48px;padding-bottom:24px}
-  .tl-item:last-child{padding-bottom:0}
-  .tl-dot{position:absolute;left:8px;top:2px;width:16px;height:16px;border-radius:50%;background:#e8e8e8;border:2px solid #fff;z-index:1}
-  .tl-dot.done{background:#0a0a0a}
-  .tl-dot.active{background:#fff;border:3px solid #0a0a0a;box-shadow:0 0 0 2px #f5f5f5}
-  .tl-dot.pending{background:#e8e8e8}
-  .tl-item .order{font-size:10px;font-weight:500;letter-spacing:.4px;color:#a0a0a0;margin-bottom:1px}
-  .tl-item h3{font-size:14px;font-weight:600;margin-bottom:2px}
-  .tl-item .meta{font-size:11px;color:#a0a0a0;display:flex;gap:12px;flex-wrap:wrap}
-  .tl-item .desc{font-size:12px;color:#6a6a6a;margin-top:4px;max-width:560px}
-  .tl-item .status-tag{display:inline-block;font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:.6px;padding:2px 8px;border-radius:10px;margin-top:6px}
-  .status-tag.done{background:#f0f0f0;color:#0a0a0a;border:1px solid #e0e0e0}
-  .status-tag.active{background:#0a0a0a;color:#fff;border:1px solid #0a0a0a}
-  .status-tag.pending{background:#f5f5f5;color:#c0c0c0;border:1px solid #e8e8e8}
 
   /* ── Knowledge Graph ── */
   .kg-wrap{background:#fafafa;border:1px solid #e8e8e8;border-radius:6px;padding:24px 16px;margin-bottom:36px;overflow-x:auto}
@@ -94,6 +67,10 @@
     transition:all .15s;user-select:none
   }
   .edit-status:hover{background:#f0f0f0;color:#0a0a0a}
+
+  /* ── Q&A Sections ── */
+  .qa-section{display:none}
+  .qa-section.active{display:block}
 
   /* ── Q&A Notebook ── */
   .qa-header{margin-bottom:16px}
@@ -155,23 +132,6 @@
 
   .qa-empty{padding:32px;text-align:center;color:#c0c0c0;font-size:12px;border:1px dashed #e8e8e8;border-radius:6px}
 
-  /* ── Checklist ── */
-  .checklist{margin-bottom:36px}
-  .check-item{
-    display:flex;align-items:center;gap:10px;padding:8px 0;
-    border-bottom:1px solid #f0f0f0;cursor:pointer;user-select:none
-  }
-  .check-item:last-child{border-bottom:none}
-  .check-box{
-    width:16px;height:16px;border:2px solid #d0d0d0;border-radius:3px;
-    flex-shrink:0;display:flex;align-items:center;justify-content:center;
-    transition:all .12s
-  }
-  .check-item.done .check-box{background:#0a0a0a;border-color:#0a0a0a}
-  .check-item.done .check-box::after{content:'✓';color:#fff;font-size:10px;font-weight:700}
-  .check-item .check-label{font-size:12px;flex:1}
-  .check-item.done .check-label{color:#c0c0c0;text-decoration:line-through}
-
   /* ── Quick Note ── */
   .quick-note-wrap{margin-bottom:36px}
   .quick-note-wrap h3{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.8px;color:#a0a0a0;margin-bottom:8px}
@@ -198,9 +158,6 @@
   <div class="edit-hint">✎ 點擊答案直接編輯 · 編輯 data.json 可永久修改</div>
 </div>
 
-<!-- Progress Bar -->
-<div class="progress-wrap"><div class="progress-fill" id="progressFill"><div class="progress-label" id="progressLabel">0%</div></div></div>
-
 <!-- Summary -->
 <div class="summary-row">
   <div class="summary-card"><div class="num" id="doneCount">0</div><div class="label">已完成</div></div>
@@ -213,12 +170,12 @@
 <!-- Tabs -->
 <div class="tabs" id="tabBar"></div>
 
-<!-- ─── TAB: Overview ─── -->
-<div class="tab-content" id="tab-overview">
-  <div class="section-title">閱讀時程</div>
-  <div class="timeline" id="timeline"></div>
+<!-- Tab Content (Q&A only) -->
+<div id="tabContentArea"></div>
 
-  <div class="section-title">核心概念關聯</div>
+<!-- ─── Architecture (always visible at bottom) ─── -->
+<div class="arch-section">
+  <div class="section-title" style="margin-top:40px">核心概念關聯</div>
   <div class="kg-wrap">
     <div class="kg">
       <div class="kg-row">
@@ -237,9 +194,6 @@
 
   <div class="section-title">文件一覽</div>
   <table class="dtable" id="docTable"></table>
-
-  <div class="section-title">學習里程碑</div>
-  <div class="checklist" id="checklist"></div>
 
   <div class="quick-note-wrap">
     <h3>隨手筆記</h3>
@@ -323,7 +277,6 @@ function saveToLocal() {
         questions: d.questions.map(q => ({ q: q.q, ans: q.ans }))
       })),
       generalQuestions: DATA.generalQuestions.map(q => ({ q: q.q, ans: q.ans })),
-      milestones: DATA.milestones.map(m => ({ done: m.done })),
       quickNote: document.getElementById('quickNote')?.value || ''
     };
     localStorage.setItem('fjData', JSON.stringify(obj));
@@ -339,7 +292,6 @@ function exportBackup() {
       questions: d.questions.map(q => ({ q: q.q, ans: q.ans }))
     })),
     generalQuestions: DATA.generalQuestions.map(q => ({ q: q.q, ans: q.ans })),
-    milestones: DATA.milestones.map(m => ({ label: m.label, done: m.done })),
     quickNote: document.getElementById('quickNote')?.value || ''
   };
   const blob = new Blob([JSON.stringify(obj, null, 2)], {type:'application/json'});
@@ -376,9 +328,6 @@ function importBackup(file) {
           DATA.generalQuestions.push({ q: sq.q || '', ans: sq.ans || '' });
         }
       });
-      if (d.milestones) DATA.milestones.forEach((m,i) => {
-        if (d.milestones[i] !== undefined) m.done = d.milestones[i].done;
-      });
       if (d.quickNote !== undefined) DATA._quickNote = d.quickNote;
       saveToLocal();
       render();
@@ -393,12 +342,10 @@ function importBackup(file) {
 // ═══════════════════════════════════════
 function render() {
   renderHeader();
-  renderProgress();
   renderSummary();
   renderTabs();
-  renderOverviewTab();
   renderQATabs();
-  renderQuickNote();
+  renderArchitecture();
   restoreTab();
   saveToLocal();
 }
@@ -407,15 +354,6 @@ function renderHeader() {
   document.getElementById('today').textContent = new Date().toLocaleDateString('zh-TW', {
     year:'numeric', month:'long', day:'numeric', weekday:'long'
   });
-}
-
-function renderProgress() {
-  const total = DATA.milestones.length;
-  const done = DATA.milestones.filter(m => m.done).length;
-  const pct = total ? Math.round(done/total*100) : 0;
-  const fill = document.getElementById('progressFill');
-  fill.style.width = pct + '%';
-  document.getElementById('progressLabel').textContent = done + '/' + total + ' · ' + pct + '%';
 }
 
 function renderSummary() {
@@ -434,9 +372,9 @@ function renderSummary() {
 
 function renderTabs() {
   const bar = document.getElementById('tabBar');
-  let html = '<div class="tab active" data-tab="overview">總覽</div>';
+  let html = '';
   DATA.documents.forEach(d => {
-    html += `<div class="tab" data-tab="doc${d.id}">${d.short}</div>`;
+    html += `<div class="tab${d.id===1?' active':''}" data-tab="doc${d.id}">${d.short}</div>`;
   });
   html += '<div class="tab" data-tab="general">綜合</div>';
   bar.innerHTML = html;
@@ -445,9 +383,9 @@ function renderTabs() {
     el.addEventListener('click', function() {
       bar.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
       this.classList.add('active');
-      document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-      const tabId = 'tab-' + this.dataset.tab;
-      const target = document.getElementById(tabId);
+      document.querySelectorAll('#tabContentArea > .qa-section').forEach(s => s.classList.remove('active'));
+      const id = 'qa-' + this.dataset.tab;
+      const target = document.getElementById(id);
       if (target) target.classList.add('active');
       localStorage.setItem('fjActiveTab', this.dataset.tab);
     });
@@ -455,139 +393,62 @@ function renderTabs() {
 }
 
 function restoreTab() {
-  const saved = localStorage.getItem('fjActiveTab') || 'overview';
+  const saved = localStorage.getItem('fjActiveTab') || 'doc1';
   const tab = document.querySelector(`.tab[data-tab="${saved}"]`);
   if (tab) tab.click();
 }
 
-// ── Overview Tab ──
-function renderOverviewTab() {
-  // Timeline
-  const tl = document.getElementById('timeline');
-  tl.innerHTML = DATA.documents.map(d => `
-    <div class="tl-item">
-      <div class="tl-dot ${d.status}"></div>
-      <div class="order">文件 ${d.order} / 6</div>
-      <h3>${d.name}</h3>
-      <div class="meta"><span>${d.desc}</span><span class="est">預計 ${d.hours} hr</span></div>
-      <div class="status-tag ${d.status}">${d.status==='done'?'已完成':d.status==='reading'?'閱讀中':'待開始'}</div>
-    </div>
-  `).join('');
-
-  // Table
-  const tbody = document.getElementById('docTable');
-  tbody.innerHTML = DATA.documents.map(d => `
-    <tr>
-      <td>${d.id}</td>
-      <td><strong>${d.name}</strong></td>
-      <td><span class="doc-badge ${d.status}">${d.status==='done'?'已完成':d.status==='reading'?'閱讀中':'待開始'}</span></td>
-      <td>${d.hours}</td>
-      <td>${d.tags.map(t => `<span class="tag">${t}</span>`).join('')}</td>
-      <td>
-        <span class="edit-status" data-doc="${d.id}" data-status="pending">待開始</span>
-        <span class="edit-status" data-doc="${d.id}" data-status="reading">閱讀中</span>
-        <span class="edit-status" data-doc="${d.id}" data-status="done">已完成</span>
-      </td>
-    </tr>
-  `).join('');
-
-  // Status click handlers
-  document.querySelectorAll('.edit-status').forEach(el => {
-    el.addEventListener('click', function() {
-      const docId = parseInt(this.dataset.doc);
-      const status = this.dataset.status;
-      const doc = DATA.documents.find(d => d.id === docId);
-      if (doc) doc.status = status;
-      saveToLocal();
-      render();
-    });
-  });
-
-  // Checklist
-  const cl = document.getElementById('checklist');
-  cl.innerHTML = DATA.milestones.map((m,i) => `
-    <div class="check-item${m.done?' done':''}" data-idx="${i}">
-      <div class="check-box"></div>
-      <span class="check-label">${m.label}</span>
-    </div>
-  `).join('');
-  cl.querySelectorAll('.check-item').forEach(el => {
-    el.addEventListener('click', function() {
-      const idx = parseInt(this.dataset.idx);
-      DATA.milestones[idx].done = !DATA.milestones[idx].done;
-      render();
-    });
-  });
-}
-
 // ── Q&A Tabs ──
 function renderQATabs() {
+  const area = document.getElementById('tabContentArea');
+  area.innerHTML = '';
   DATA.documents.forEach(doc => {
-    const existing = document.getElementById('tab-doc' + doc.id);
-    if (existing) existing.remove();
     const div = document.createElement('div');
-    div.className = 'tab-content';
-    div.id = 'tab-doc' + doc.id;
+    div.className = 'qa-section' + (doc.id === 1 ? ' active' : '');
+    div.id = 'qa-doc' + doc.id;
     div.innerHTML = buildQAContent(doc.name, doc.questions, 'doc' + doc.id);
-    const overview = document.getElementById('tab-overview');
-    overview.parentNode.insertBefore(div, overview.nextSibling);
+    area.appendChild(div);
   });
-
-  const existing = document.getElementById('tab-general');
-  if (existing) existing.remove();
   const genDiv = document.createElement('div');
-  genDiv.className = 'tab-content';
-  genDiv.id = 'tab-general';
+  genDiv.className = 'qa-section';
+  genDiv.id = 'qa-general';
   genDiv.innerHTML = buildQAContent('綜合提問', DATA.generalQuestions, 'general');
-  const lastDoc = document.getElementById('tab-doc' + DATA.documents.length);
-  lastDoc.parentNode.insertBefore(genDiv, lastDoc.nextSibling);
+  area.appendChild(genDiv);
 
-  // Event delegation: one listener per tab-content
-  document.querySelectorAll('.tab-content[id^="tab-"]').forEach(container => {
-    if (container.id === 'tab-overview') return;
-    container.addEventListener('click', function(e) {
+  // Event delegation per section
+  area.querySelectorAll('.qa-section').forEach(section => {
+    section.addEventListener('click', function(e) {
       const target = e.target;
-      // ── Add question ──
       if (target.classList.contains('qa-add')) {
         const prefix = target.dataset.prefix;
         const [type, id] = prefix === 'general' ? ['general', 'general'] : ['doc', prefix.replace('doc','')];
         const arr = type === 'general' ? DATA.generalQuestions : DATA.documents.find(d => d.id === parseInt(id)).questions;
         arr.push({ q: '', ans: '' });
-        saveToLocal();
-        render();
-        return;
+        saveToLocal(); render(); return;
       }
-      // ── Delete question ──
       if (target.classList.contains('q-del')) {
         if (!confirm('刪除此提問？')) return;
         const idx = parseInt(target.dataset.idx);
         const c = target.dataset.ctx;
         const arr = c === 'general' ? DATA.generalQuestions : DATA.documents.find(d => d.id === parseInt(c)).questions;
         arr.splice(idx, 1);
-        saveToLocal();
-        render();
-        return;
+        saveToLocal(); render(); return;
       }
-      // ── Expand/collapse ──
       const card = target.closest('.qa-card');
       if (card && !target.closest('textarea') && !target.closest('.q-input')) {
         card.classList.toggle('open');
       }
     });
-
-    // Input/change events bubble up from textareas and inputs
-    container.addEventListener('input', function(e) {
+    section.addEventListener('input', function(e) {
       const ta = e.target;
       if (ta.tagName !== 'TEXTAREA' && ta.tagName !== 'INPUT') return;
       const idx = parseInt(ta.dataset.idx);
       const c = ta.dataset.ctx;
-      const field = ta.dataset.field;
       const arr = c === 'general' ? DATA.generalQuestions : DATA.documents.find(d => d.id === parseInt(c)).questions;
       if (ta.dataset.field === 'q') arr[idx].q = ta.value;
       if (ta.dataset.field === 'ans') {
         arr[idx].ans = ta.value;
-        if (ta.value.trim()) ta.classList.add('filled');
-        else ta.classList.remove('filled');
+        ta.classList.toggle('filled', !!ta.value.trim());
       }
       saveToLocal();
       renderSummary();
@@ -607,9 +468,9 @@ function buildQAContent(title, questions, prefix) {
     html += `<div class="qa-empty">還沒有提問，點擊上方「＋ 新增提問」開始</div>`;
   } else {
     questions.forEach((q, i) => {
-      const hasAns = q.ans.trim();
-      const ansFill = hasAns ? 'filled' : '';
-      html += `<div class="qa-card${hasAns?' open':''}">
+      const open = q.ans.trim() ? ' open' : '';
+      const filled = q.ans.trim() ? 'filled' : '';
+      html += `<div class="qa-card${open}">
         <div class="qa-q">
           <span class="arrow">▶</span>
           <input class="q-input" type="text" value="${esc(q.q)}" placeholder="輸入你的問題⋯" data-idx="${i}" data-ctx="${ctx}" data-field="q" autocomplete="off">
@@ -618,7 +479,7 @@ function buildQAContent(title, questions, prefix) {
         <div class="qa-body">
           <div class="qa-field">
             <div class="field-label">📝 我的筆記</div>
-            <textarea class="${ansFill}" data-idx="${i}" data-ctx="${ctx}" data-field="ans" placeholder="寫下你的答案或心得⋯">${esc(q.ans)}</textarea>
+            <textarea class="${filled}" data-idx="${i}" data-ctx="${ctx}" data-field="ans" placeholder="寫下你的答案或心得⋯">${esc(q.ans)}</textarea>
           </div>
         </div>
       </div>`;
@@ -632,8 +493,35 @@ function esc(s) {
   return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
 }
 
-// ── Quick Note ──
-function renderQuickNote() {
+// ── Architecture (bottom section) ──
+function renderArchitecture() {
+  // Doc table
+  const tbody = document.getElementById('docTable');
+  tbody.innerHTML = DATA.documents.map(d => `
+    <tr>
+      <td>${d.id}</td>
+      <td><strong>${d.name}</strong></td>
+      <td><span class="doc-badge ${d.status}">${d.status==='done'?'已完成':d.status==='reading'?'閱讀中':'待開始'}</span></td>
+      <td>${d.hours}</td>
+      <td>${d.tags.map(t => `<span class="tag">${t}</span>`).join('')}</td>
+      <td>
+        <span class="edit-status" data-doc="${d.id}" data-status="pending">待開始</span>
+        <span class="edit-status" data-doc="${d.id}" data-status="reading">閱讀中</span>
+        <span class="edit-status" data-doc="${d.id}" data-status="done">已完成</span>
+      </td>
+    </tr>
+  `).join('');
+
+  document.querySelectorAll('.edit-status').forEach(el => {
+    el.addEventListener('click', function() {
+      const doc = DATA.documents.find(d => d.id === parseInt(this.dataset.doc));
+      if (doc) doc.status = this.dataset.status;
+      saveToLocal();
+      render();
+    });
+  });
+
+  // Quick note
   const ta = document.getElementById('quickNote');
   if (DATA._quickNote) ta.value = DATA._quickNote;
   ta.addEventListener('input', function() {
