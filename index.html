@@ -98,6 +98,20 @@
     font-size:11px;color:#c0c0c0;min-height:100px
   }
 
+  .card-placeholder.add-hint{
+    cursor:pointer;border-color:#d0d0d0;transition:border-color .15s,background .15s
+  }
+  .card-placeholder.add-hint:hover{border-color:#0a0a0a;background:#f5f5f5;color:#0a0a0a}
+
+  /* ── Expand All ── */
+  .toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  .expand-all{
+    font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:.5px;
+    padding:5px 12px;border:1px solid #e0e0e0;border-radius:16px;cursor:pointer;
+    background:#fff;color:#a0a0a0;user-select:none;transition:all .15s;white-space:nowrap
+  }
+  .expand-all:hover{border-color:#0a0a0a;color:#0a0a0a}
+
   /* ── Architecture ── */
   .section-title{font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.7px;color:#a0a0a0;margin-bottom:10px}
   .arch-section{margin-top:8px;padding-top:24px;border-top:1px solid #e8e8e8}
@@ -141,15 +155,13 @@
   <div class="date-tag"><span id="today"></span></div>
 </div>
 
-<div class="summary-row">
-  <div class="summary-card"><div class="num" id="doneCount">0</div><div class="label">已完成</div></div>
-  <div class="summary-card"><div class="num" id="readingCount">0</div><div class="label">閱讀中</div></div>
-  <div class="summary-card"><div class="num" id="pendingCount">6</div><div class="label">待開始</div></div>
-  <div class="summary-card"><div class="num" id="noteCount">0</div><div class="label">筆記數</div></div>
-</div>
+<div class="summary-row" id="summaryRow"></div>
 
-<!-- Filter -->
-<div class="filters" id="filters"></div>
+<!-- Filters + Expand -->
+<div class="toolbar">
+  <div class="filters" id="filters"></div>
+  <div class="expand-all" id="expandToggle">全部展開</div>
+</div>
 
 <!-- Card Grid -->
 <div class="card-grid" id="cardGrid"></div>
@@ -300,13 +312,16 @@ function renderHeader() {
 }
 
 function renderSummary() {
-  const docs = DATA.documents;
-  document.getElementById('doneCount').textContent = docs.filter(d=>d.status==='done').length;
-  document.getElementById('readingCount').textContent = docs.filter(d=>d.status==='reading').length;
-  document.getElementById('pendingCount').textContent = docs.filter(d=>d.status==='pending').length;
+  const row = document.getElementById('summaryRow');
   let total = 0;
-  DATA.noteCategories.forEach(c => total += c.items.length);
-  document.getElementById('noteCount').textContent = total;
+  let html = '';
+  DATA.noteCategories.forEach(c => {
+    const n = c.items.length;
+    total += n;
+    html += `<div class="summary-card"><div class="num">${n}</div><div class="label" style="color:${c.color}">${c.short}</div></div>`;
+  });
+  html = `<div class="summary-card"><div class="num">${total}</div><div class="label">筆記總數</div></div>` + html;
+  row.innerHTML = html;
 }
 
 // ── Filters ──
@@ -331,6 +346,8 @@ function renderFilters() {
 }
 
 // ── Cards ──
+let allExpanded = false;
+
 function renderCards() {
   const grid = document.getElementById('cardGrid');
   let allItems = [];
@@ -343,12 +360,21 @@ function renderCards() {
   const filtered = activeFilter === 'all' ? allItems : allItems.filter(x => x.cat.name === activeFilter);
 
   if (filtered.length === 0) {
-    grid.innerHTML = '<div class="card-placeholder">此分類尚無筆記</div>';
+    // If it's the mentor category, show add hint
+    const isMentor = DATA.noteCategories.some(c => c.name === activeFilter && c.short === '問導師');
+    if (isMentor) {
+      grid.innerHTML = '<div class="card-placeholder add-hint" id="mentorAddHint">＋ 新增要問導師的問題（編輯 data.json）</div>';
+      document.getElementById('mentorAddHint')?.addEventListener('click', () => {
+        window.open('data.json', '_blank');
+      });
+    } else {
+      grid.innerHTML = '<div class="card-placeholder">此分類尚無筆記</div>';
+    }
     return;
   }
 
   grid.innerHTML = filtered.map(({ key, cat, item }) => `
-    <div class="card" draggable="true" data-key="${key}" data-cat="${cat.name}">
+    <div class="card${allExpanded?' open':''}" draggable="true" data-key="${key}" data-cat="${cat.name}">
       <div class="card-top" style="background:${cat.color}"></div>
       <div class="card-body">
         <div class="card-header">
@@ -375,7 +401,6 @@ function renderCards() {
       }
     });
   });
-  // Toggle button
   grid.querySelectorAll('.card .card-toggle').forEach(btn => {
     btn.addEventListener('click', function(e) {
       e.stopPropagation();
@@ -383,10 +408,14 @@ function renderCards() {
     });
   });
 
-  // Drag & Drop
   initDragDrop(grid);
-
   saveToLocal();
+  updateExpandLabel();
+}
+
+function updateExpandLabel() {
+  const btn = document.getElementById('expandToggle');
+  if (btn) btn.textContent = allExpanded ? '全部收合' : '全部展開';
 }
 
 // ── Drag & Drop ──
@@ -523,6 +552,11 @@ function renderArchitecture() {
 // ═══════════════════════════════════════
 document.addEventListener('DOMContentLoaded', function() {
   loadData();
+  document.getElementById('expandToggle').addEventListener('click', function() {
+    allExpanded = !allExpanded;
+    document.querySelectorAll('.card').forEach(c => c.classList.toggle('open', allExpanded));
+    updateExpandLabel();
+  });
   document.getElementById('exportBtn').addEventListener('click', e => { e.preventDefault(); exportBackup(); });
   document.getElementById('importTrigger').addEventListener('click', e => {
     e.preventDefault();
