@@ -99,39 +99,52 @@
   .qa-header{margin-bottom:16px}
   .qa-header h2{font-size:18px;font-weight:600}
   .qa-header .qa-meta{font-size:11px;color:#a0a0a0;margin-top:2px}
-  .qa-header .qa-count{font-size:11px;color:#a0a0a0;margin-top:2px}
+
+  .qa-add{
+    display:inline-flex;align-items:center;gap:6px;padding:8px 16px;
+    font-size:11px;font-weight:500;letter-spacing:.3px;
+    border:1px solid #e0e0e0;border-radius:6px;cursor:pointer;
+    background:#fff;color:#0a0a0a;user-select:none;
+    transition:background .12s,border-color .12s;margin-bottom:14px
+  }
+  .qa-add:hover{background:#f5f5f5;border-color:#0a0a0a}
 
   .qa-card{
     border:1px solid #e8e8e8;border-radius:6px;margin-bottom:10px;
-    transition:border-color .15s,box-shadow .15s;
-    overflow:hidden
+    transition:border-color .15s;overflow:hidden
   }
   .qa-card:hover{border-color:#d0d0d0}
   .qa-card.open{border-color:#0a0a0a}
 
   .qa-q{
-    display:flex;align-items:center;gap:10px;padding:12px 14px;
+    display:flex;align-items:center;gap:10px;padding:10px 14px;
     cursor:pointer;user-select:none;transition:background .12s
   }
   .qa-q:hover{background:#fafafa}
   .qa-q .arrow{font-size:10px;color:#c0c0c0;transition:transform .2s;flex-shrink:0;width:14px;text-align:center}
   .qa-card.open .qa-q .arrow{transform:rotate(90deg)}
-  .qa-q .q-text{flex:1;font-size:13px;font-weight:500;line-height:1.4}
-  .qa-q .q-prio{font-size:10px;font-weight:500;padding:1px 6px;border-radius:3px;flex-shrink:0}
-  .q-prio.high{background:#f5f0f0;color:#a04040}
-  .q-prio.med{background:#f5f3e8;color:#a09040}
-  .q-prio.low{background:#f0f0f0;color:#a0a0a0}
-  .qa-q .q-note{font-size:10px;color:#c0c0c0;flex-shrink:0}
+  .qa-q .q-input{
+    flex:1;font-family:'Space Grotesk',sans-serif;
+    font-size:13px;font-weight:500;line-height:1.4;
+    border:none;outline:none;background:transparent;color:#0a0a0a;
+    padding:2px 0;width:100%
+  }
+  .qa-q .q-input::placeholder{color:#d0d0d0;font-weight:400}
+  .qa-q .q-del{
+    font-size:11px;color:#c0c0c0;cursor:pointer;padding:2px 4px;border-radius:3px;
+    transition:color .12s,background .12s;flex-shrink:0;opacity:0
+  }
+  .qa-card:hover .qa-q .q-del{opacity:1}
+  .qa-q .q-del:hover{color:#a04040;background:#f5f0f0}
 
   .qa-body{display:none;padding:0 14px 14px 38px;font-size:12px}
   .qa-card.open .qa-body{display:block}
 
-  .qa-field{margin-top:10px}
+  .qa-field{margin-top:8px}
   .qa-field .field-label{
     font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.5px;
     color:#a0a0a0;margin-bottom:4px
   }
-  .qa-field .field-label .target{color:#0a0a0a}
   .qa-field textarea{
     width:100%;min-height:48px;font-family:'Space Grotesk',sans-serif;
     font-size:12px;border:1px solid #e8e8e8;border-radius:4px;
@@ -140,7 +153,7 @@
   .qa-field textarea:focus{border-color:#0a0a0a}
   .qa-field textarea.filled{border-color:#d0d0d0;background:#fafafa}
 
-  .qa-empty{padding:24px;text-align:center;color:#c0c0c0;font-size:13px;border:1px dashed #e8e8e8;border-radius:6px}
+  .qa-empty{padding:32px;text-align:center;color:#c0c0c0;font-size:12px;border:1px dashed #e8e8e8;border-radius:6px}
 
   /* ── Checklist ── */
   .checklist{margin-bottom:36px}
@@ -234,9 +247,6 @@
   </div>
 </div>
 
-<!-- ─── TAB: shared Q&A template ─── -->
-<div id="qaTemplate" style="display:none;"></div>
-
 <!-- Footer -->
 <div class="footer">
   <span>法金實習學習管理系統</span>
@@ -268,40 +278,39 @@ function mergeSaved() {
     const raw = localStorage.getItem('fjData');
     if (!raw) return;
     const saved = JSON.parse(raw);
-    // Merge document question answers
     if (saved.documents && DATA.documents) {
       DATA.documents.forEach((doc,i) => {
         const sd = saved.documents[i];
         if (!sd) return;
-        // Status
         if (sd.status) doc.status = sd.status;
-        // Questions
         if (sd.questions && doc.questions) {
-          doc.questions.forEach((q,j) => {
-            const sq = sd.questions[j];
-            if (!sq) return;
-            if (sq.ans !== undefined) q.ans = sq.ans;
-            if (sq.ai !== undefined) q.ai = sq.ai;
+          // Merge existing questions by index, append new ones
+          sd.questions.forEach((sq,j) => {
+            if (j < doc.questions.length) {
+              if (sq.q !== undefined) doc.questions[j].q = sq.q;
+              if (sq.ans !== undefined) doc.questions[j].ans = sq.ans;
+            } else {
+              doc.questions.push({ q: sq.q || '', ans: sq.ans || '' });
+            }
           });
         }
       });
     }
-    // General
     if (saved.generalQuestions && DATA.generalQuestions) {
-      DATA.generalQuestions.forEach((q,i) => {
-        const sq = saved.generalQuestions[i];
-        if (!sq) return;
-        if (sq.ans !== undefined) q.ans = sq.ans;
-        if (sq.ai !== undefined) q.ai = sq.ai;
+      saved.generalQuestions.forEach((sq,i) => {
+        if (i < DATA.generalQuestions.length) {
+          if (sq.q !== undefined) DATA.generalQuestions[i].q = sq.q;
+          if (sq.ans !== undefined) DATA.generalQuestions[i].ans = sq.ans;
+        } else {
+          DATA.generalQuestions.push({ q: sq.q || '', ans: sq.ans || '' });
+        }
       });
     }
-    // Milestones
     if (saved.milestones && DATA.milestones) {
       DATA.milestones.forEach((m,i) => {
         if (saved.milestones[i] !== undefined) m.done = saved.milestones[i].done;
       });
     }
-    // Quick note
     if (saved.quickNote !== undefined) DATA._quickNote = saved.quickNote;
   } catch(e) {}
 }
@@ -311,9 +320,9 @@ function saveToLocal() {
     const obj = {
       documents: DATA.documents.map(d => ({
         status: d.status,
-        questions: d.questions.map(q => ({ ans: q.ans, ai: q.ai }))
+        questions: d.questions.map(q => ({ q: q.q, ans: q.ans }))
       })),
-      generalQuestions: DATA.generalQuestions.map(q => ({ ans: q.ans, ai: q.ai })),
+      generalQuestions: DATA.generalQuestions.map(q => ({ q: q.q, ans: q.ans })),
       milestones: DATA.milestones.map(m => ({ done: m.done })),
       quickNote: document.getElementById('quickNote')?.value || ''
     };
@@ -327,9 +336,9 @@ function exportBackup() {
     exported: new Date().toISOString(),
     documents: DATA.documents.map(d => ({
       status: d.status,
-      questions: d.questions.map(q => ({ q: q.q, ans: q.ans, ai: q.ai }))
+      questions: d.questions.map(q => ({ q: q.q, ans: q.ans }))
     })),
-    generalQuestions: DATA.generalQuestions.map(q => ({ q: q.q, ans: q.ans, ai: q.ai })),
+    generalQuestions: DATA.generalQuestions.map(q => ({ q: q.q, ans: q.ans })),
     milestones: DATA.milestones.map(m => ({ label: m.label, done: m.done })),
     quickNote: document.getElementById('quickNote')?.value || ''
   };
@@ -350,18 +359,22 @@ function importBackup(file) {
         const sd = d.documents[i];
         if (!sd) return;
         if (sd.status) doc.status = sd.status;
-        if (sd.questions) doc.questions.forEach((q,j) => {
-          const sq = sd.questions[j];
-          if (!sq) return;
-          if (sq.ans !== undefined) q.ans = sq.ans;
-          if (sq.ai !== undefined) q.ai = sq.ai;
+        if (sd.questions) sd.questions.forEach((sq,j) => {
+          if (j < doc.questions.length) {
+            if (sq.q !== undefined) doc.questions[j].q = sq.q;
+            if (sq.ans !== undefined) doc.questions[j].ans = sq.ans;
+          } else {
+            doc.questions.push({ q: sq.q || '', ans: sq.ans || '' });
+          }
         });
       });
-      if (d.generalQuestions) DATA.generalQuestions.forEach((q,i) => {
-        const sq = d.generalQuestions[i];
-        if (!sq) return;
-        if (sq.ans !== undefined) q.ans = sq.ans;
-        if (sq.ai !== undefined) q.ai = sq.ai;
+      if (d.generalQuestions) d.generalQuestions.forEach((sq,i) => {
+        if (i < DATA.generalQuestions.length) {
+          if (sq.q !== undefined) DATA.generalQuestions[i].q = sq.q;
+          if (sq.ans !== undefined) DATA.generalQuestions[i].ans = sq.ans;
+        } else {
+          DATA.generalQuestions.push({ q: sq.q || '', ans: sq.ans || '' });
+        }
       });
       if (d.milestones) DATA.milestones.forEach((m,i) => {
         if (d.milestones[i] !== undefined) m.done = d.milestones[i].done;
@@ -411,7 +424,7 @@ function renderSummary() {
   const reading = docs.filter(d => d.status === 'reading').length;
   const pending = docs.filter(d => d.status === 'pending').length;
   const allQ = [...DATA.documents.flatMap(d => d.questions), ...DATA.generalQuestions];
-  const answered = allQ.filter(q => q.ans.trim() || q.ai.trim()).length;
+  const answered = allQ.filter(q => q.ans.trim()).length;
   document.getElementById('doneCount').textContent = done;
   document.getElementById('readingCount').textContent = reading;
   document.getElementById('pendingCount').textContent = pending;
@@ -509,103 +522,114 @@ function renderOverviewTab() {
 
 // ── Q&A Tabs ──
 function renderQATabs() {
-  // Per-document tabs
   DATA.documents.forEach(doc => {
     const existing = document.getElementById('tab-doc' + doc.id);
     if (existing) existing.remove();
-
     const div = document.createElement('div');
     div.className = 'tab-content';
     div.id = 'tab-doc' + doc.id;
     div.innerHTML = buildQAContent(doc.name, doc.questions, 'doc' + doc.id);
-    document.body.appendChild(div); // will be moved by the tab logic
-    // Insert after overview tab content
     const overview = document.getElementById('tab-overview');
     overview.parentNode.insertBefore(div, overview.nextSibling);
   });
 
-  // General tab
   const existing = document.getElementById('tab-general');
   if (existing) existing.remove();
   const genDiv = document.createElement('div');
   genDiv.className = 'tab-content';
   genDiv.id = 'tab-general';
-  genDiv.innerHTML = buildQAContent('綜合提問（跨文件）', DATA.generalQuestions, 'general');
+  genDiv.innerHTML = buildQAContent('綜合提問', DATA.generalQuestions, 'general');
   const lastDoc = document.getElementById('tab-doc' + DATA.documents.length);
   lastDoc.parentNode.insertBefore(genDiv, lastDoc.nextSibling);
 
-  // Wire up QA cards
-  document.querySelectorAll('.qa-card').forEach(card => {
-    const qId = card.dataset.qid;
-    // Click to expand
-    card.querySelector('.qa-q').addEventListener('click', function(e) {
-      if (e.target.tagName === 'TEXTAREA') return;
-      card.classList.toggle('open');
-    });
-    // Auto-save on textarea input
-    card.querySelectorAll('textarea').forEach(ta => {
-      ta.addEventListener('input', function() {
-        const [type, docKey, idx] = this.dataset.path.split(':');
-        if (type === 'doc') {
-          const docIdx = parseInt(docKey.replace('doc','')) - 1;
-          const qIdx = parseInt(idx);
-          if (this.dataset.field === 'ans') DATA.documents[docIdx].questions[qIdx].ans = this.value;
-          if (this.dataset.field === 'ai') DATA.documents[docIdx].questions[qIdx].ai = this.value;
-        } else if (type === 'general') {
-          const qIdx = parseInt(idx);
-          if (this.dataset.field === 'ans') DATA.generalQuestions[qIdx].ans = this.value;
-          if (this.dataset.field === 'ai') DATA.generalQuestions[qIdx].ai = this.value;
-        }
-        if (this.value.trim()) this.classList.add('filled');
-        else this.classList.remove('filled');
+  // Event delegation: one listener per tab-content
+  document.querySelectorAll('.tab-content[id^="tab-"]').forEach(container => {
+    if (container.id === 'tab-overview') return;
+    container.addEventListener('click', function(e) {
+      const target = e.target;
+      // ── Add question ──
+      if (target.classList.contains('qa-add')) {
+        const prefix = target.dataset.prefix;
+        const [type, id] = prefix === 'general' ? ['general', 'general'] : ['doc', prefix.replace('doc','')];
+        const arr = type === 'general' ? DATA.generalQuestions : DATA.documents.find(d => d.id === parseInt(id)).questions;
+        arr.push({ q: '', ans: '' });
         saveToLocal();
-        // Update summary
-        renderSummary();
-      });
+        render();
+        return;
+      }
+      // ── Delete question ──
+      if (target.classList.contains('q-del')) {
+        if (!confirm('刪除此提問？')) return;
+        const idx = parseInt(target.dataset.idx);
+        const c = target.dataset.ctx;
+        const arr = c === 'general' ? DATA.generalQuestions : DATA.documents.find(d => d.id === parseInt(c)).questions;
+        arr.splice(idx, 1);
+        saveToLocal();
+        render();
+        return;
+      }
+      // ── Expand/collapse ──
+      const card = target.closest('.qa-card');
+      if (card && !target.closest('textarea') && !target.closest('.q-input')) {
+        card.classList.toggle('open');
+      }
+    });
+
+    // Input/change events bubble up from textareas and inputs
+    container.addEventListener('input', function(e) {
+      const ta = e.target;
+      if (ta.tagName !== 'TEXTAREA' && ta.tagName !== 'INPUT') return;
+      const idx = parseInt(ta.dataset.idx);
+      const c = ta.dataset.ctx;
+      const field = ta.dataset.field;
+      const arr = c === 'general' ? DATA.generalQuestions : DATA.documents.find(d => d.id === parseInt(c)).questions;
+      if (ta.dataset.field === 'q') arr[idx].q = ta.value;
+      if (ta.dataset.field === 'ans') {
+        arr[idx].ans = ta.value;
+        if (ta.value.trim()) ta.classList.add('filled');
+        else ta.classList.remove('filled');
+      }
+      saveToLocal();
+      renderSummary();
     });
   });
 }
 
 function buildQAContent(title, questions, prefix) {
-  if (!questions || questions.length === 0) {
-    return `<div class="qa-header"><h2>${title}</h2></div><div class="qa-empty">尚無提問</div>`;
-  }
+  const ctx = prefix === 'general' ? 'general' : prefix.replace('doc','');
   let html = `<div class="qa-header">
     <h2>${title}</h2>
     <div class="qa-meta">${questions.length} 題提問</div>
-    <div class="qa-count">
-      🔴 ${questions.filter(q=>q.p==='high').length} ·
-      🟡 ${questions.filter(q=>q.p==='med').length} ·
-      🟢 ${questions.filter(q=>q.p==='low').length}
-    </div>
-  </div>`;
+  </div>
+  <div class="qa-add" data-prefix="${prefix}">＋ 新增提問</div>`;
 
-  questions.forEach((q, i) => {
-    const prioLabel = q.p === 'high' ? '🔴 必問' : q.p === 'med' ? '🟡 次問' : '🟢 有餘裕';
-    const prioClass = q.p;
-    const hasAns = q.ans.trim() || q.ai.trim();
-    const ansFill = q.ans.trim() ? 'filled' : '';
-    const aiFill = q.ai.trim() ? 'filled' : '';
-    html += `<div class="qa-card${hasAns?' open':''}" data-qid="${prefix}-q${i}">
-      <div class="qa-q">
-        <span class="arrow">▶</span>
-        <span class="q-text">${q.q}</span>
-        <span class="q-prio ${prioClass}">${prioLabel}</span>
-        ${q.note ? `<span class="q-note">${q.note}</span>` : ''}
-      </div>
-      <div class="qa-body">
-        <div class="qa-field">
-          <div class="field-label">📝 給導師的答案</div>
-          <textarea class="${ansFill}" data-path="${prefix}:${i}" data-field="ans" placeholder="填寫你的答案（給導師看）⋯">${q.ans}</textarea>
+  if (!questions || questions.length === 0) {
+    html += `<div class="qa-empty">還沒有提問，點擊上方「＋ 新增提問」開始</div>`;
+  } else {
+    questions.forEach((q, i) => {
+      const hasAns = q.ans.trim();
+      const ansFill = hasAns ? 'filled' : '';
+      html += `<div class="qa-card${hasAns?' open':''}">
+        <div class="qa-q">
+          <span class="arrow">▶</span>
+          <input class="q-input" type="text" value="${esc(q.q)}" placeholder="輸入你的問題⋯" data-idx="${i}" data-ctx="${ctx}" data-field="q" autocomplete="off">
+          <span class="q-del" data-idx="${i}" data-ctx="${ctx}">✕</span>
         </div>
-        <div class="qa-field">
-          <div class="field-label">🤖 AI 輔助整理</div>
-          <textarea class="${aiFill}" data-path="${prefix}:${i}" data-field="ai" placeholder="用 AI 先查查、整理重點⋯">${q.ai}</textarea>
+        <div class="qa-body">
+          <div class="qa-field">
+            <div class="field-label">📝 我的筆記</div>
+            <textarea class="${ansFill}" data-idx="${i}" data-ctx="${ctx}" data-field="ans" placeholder="寫下你的答案或心得⋯">${esc(q.ans)}</textarea>
+          </div>
         </div>
-      </div>
-    </div>`;
-  });
+      </div>`;
+    });
+  }
   return html;
+}
+
+function esc(s) {
+  if (!s) return '';
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
 }
 
 // ── Quick Note ──
