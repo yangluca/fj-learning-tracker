@@ -78,6 +78,7 @@
       "short": "問導師",
       "desc": "閱讀後仍不懂、或想進一步了解實務操作的疑問，準備在面談時提問。點「＋」新增問題。",
       "color": "#4A6FA5",
+      "systemStep": "kyc",
       "items": [
         {
           "title": "內部系統與作業效率",
@@ -101,6 +102,7 @@
       "short": "風控戰略",
       "desc": "屬於銀行《授信風險管理政策》的宏觀調控，決定銀行的風險偏好與資金去向。",
       "color": "#2D8B57",
+      "systemStep": "risk-policy",
       "items": [
         {
           "title": "兩高一剩",
@@ -124,6 +126,7 @@
       "short": "授信產品",
       "desc": "涉及銀行如何將資金或信用背書包裝成具體產品，並精準控管風險敞口。",
       "color": "#B8860B",
+      "systemStep": "scheme",
       "items": [
         {
           "title": "授信的定義與核心要素",
@@ -152,6 +155,7 @@
       "short": "徵信財報",
       "desc": "屬於《徵信作業操作手冊》的微觀技術層面，關注企業的實力、現金流動性與潛在風險。",
       "color": "#8B4513",
+      "systemStep": "financial-analysis",
       "items": [
         {
           "title": "貸前調查三大財務報表",
@@ -170,5 +174,13 @@
         }
       ]
     }
+  ],
+  "systemSteps": [
+    {"id":"rating","name":"信用評等辦法","short":"評等","x":0,"y":0},
+    {"id":"kyc","name":"徵信作業 KYC","short":"徵信","x":0,"y":1},
+    {"id":"scheme","name":"授信方案設計","short":"授信方案","x":1,"y":1},
+    {"id":"three-checks","name":"三查制度","short":"三查","x":2,"y":1},
+    {"id":"financial-analysis","name":"財務分析與報告","short":"財報分析","x":1,"y":2},
+    {"id":"risk-policy","name":"授信風險管理政策","short":"風管政策","x":1,"y":3}
   ]
 }

@@ -144,13 +144,35 @@
   .modal-btn.primary:hover{background:#333}
 
   /* ── Architecture ── */
-  .section-title{font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.7px;color:#a0a0a0;margin-bottom:10px}
-  .arch-section{margin-top:8px;padding-top:24px;border-top:1px solid #e8e8e8}
-  .kg-wrap{background:#fafafa;border:1px solid #e8e8e8;border-radius:6px;padding:20px 14px;margin-bottom:28px;overflow-x:auto}
-  .kg{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:460px}
-  .kg-row{display:flex;align-items:center;justify-content:center;gap:5px;width:100%}
-  .kg-box{background:#fff;border:1px solid #e0e0e0;border-radius:4px;padding:6px 12px;font-size:10px;font-weight:500;text-align:center;flex-shrink:0}
-  .kg-arrow{font-size:10px;color:#c0c0c0;flex-shrink:0}
+  .section-title{font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.7px;color:#a0a0a0;margin-bottom:10px;margin-top:8px}
+  .arch-section{padding-top:20px;border-top:1px solid #e8e8e8}
+
+  /* System Map */
+  .sysmap{display:flex;flex-direction:column;align-items:center;gap:4px;margin-bottom:24px}
+  .sys-row{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;flex-wrap:wrap}
+  .sys-box{
+    background:#fff;border:1px solid #e0e0e0;border-radius:5px;padding:6px 12px;
+    text-align:center;cursor:pointer;user-select:none;position:relative;
+    transition:border-color .15s,box-shadow .15s;min-width:80px
+  }
+  .sys-box:hover{border-color:#0a0a0a;box-shadow:0 1px 6px rgba(0,0,0,.06)}
+  .sys-box.active{border-color:#0a0a0a;box-shadow:0 0 0 1px #0a0a0a}
+  .sys-box .s-name{font-size:10px;font-weight:500;line-height:1.3}
+  .sys-box .s-count{
+    font-size:8px;color:#c0c0c0;margin-top:1px;letter-spacing:.3px
+  }
+  .sys-box .s-count.has{color:#0a0a0a;font-weight:500}
+  .sys-arrow{font-size:10px;color:#c0c0c0;flex-shrink:0}
+
+  .sys-sub{display:none;width:100%;padding:6px 8px 2px;gap:4px;flex-wrap:wrap}
+  .sys-box.active + .sys-sub{display:flex}
+  .sys-sub-item{
+    font-size:9px;padding:2px 8px;border-radius:10px;background:#f5f5f5;
+    color:#6a6a6a;white-space:nowrap;cursor:default;
+    border:1px solid #f0f0f0;transition:background .12s
+  }
+  .sys-sub-item:hover{background:#eee;color:#0a0a0a}
+  .sys-sub-item .cat-dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:3px;vertical-align:middle}
 
   .dtable{width:100%;border-collapse:collapse;font-size:11px;margin-bottom:28px}
   .dtable th{text-align:left;font-size:9px;text-transform:uppercase;letter-spacing:.5px;color:#a0a0a0;font-weight:500;padding:6px 8px 4px 8px;border-bottom:1px solid #e8e8e8}
@@ -222,22 +244,8 @@
 
 <!-- Architecture -->
 <div class="arch-section">
-  <div class="section-title">核心概念關聯</div>
-  <div class="kg-wrap">
-    <div class="kg">
-      <div class="kg-row">
-        <div class="kg-box" style="border-color:#0a0a0a;">信用評等辦法</div><div class="kg-arrow">→</div><div class="kg-box">評等結果</div>
-      </div>
-      <div class="kg-row">
-        <div class="kg-box">徵信作業 (KYC)</div><div class="kg-arrow">→</div>
-        <div class="kg-box" style="border-color:#0a0a0a;">授信方案設計</div><div class="kg-arrow">←</div><div class="kg-box">三查制度</div>
-      </div>
-      <div class="kg-arrow">↓</div>
-      <div class="kg-row"><div class="kg-box">財務分析與報告</div></div>
-      <div class="kg-arrow">↓</div>
-      <div class="kg-row"><div class="kg-box">授信風險管理政策</div></div>
-    </div>
-  </div>
+  <div class="section-title">核心概念關聯 · 你的筆記定位</div>
+  <div class="sysmap" id="sysmap"></div>
 
   <div class="section-title">文件一覽</div>
   <table class="dtable" id="docTable"></table>
@@ -617,6 +625,69 @@ function esc(s) {
 
 // ── Architecture ──
 function renderArchitecture() {
+  // Interactive System Map
+  const map = document.getElementById('sysmap');
+  const steps = DATA.systemSteps;
+  const cats = DATA.noteCategories;
+
+  // Collect cards per step
+  const stepCards = {};
+  steps.forEach(s => { stepCards[s.id] = []; });
+  cats.forEach(cat => {
+    if (cat.systemStep && stepCards[cat.systemStep]) {
+      cat.items.forEach(item => {
+        stepCards[cat.systemStep].push({ title: item.title, cat });
+      });
+    }
+  });
+
+  // Build rows by y-coordinate
+  const rows = {};
+  steps.forEach(s => {
+    if (!rows[s.y]) rows[s.y] = [];
+    rows[s.y].push(s);
+  });
+
+  let html = '';
+  const yMax = Math.max(...Object.keys(rows).map(Number));
+  for (let y = 0; y <= yMax; y++) {
+    const rowSteps = rows[y] || [];
+    if (rowSteps.length === 0) { html += '<div class="sys-row"></div>'; continue; }
+    // Sort by x
+    rowSteps.sort((a, b) => a.x - b.x);
+    html += '<div class="sys-row">';
+    rowSteps.forEach((s, i) => {
+      const cards = stepCards[s.id] || [];
+      const hasCards = cards.length > 0;
+      if (i > 0 && rowSteps[i-1].x + 1 === s.x) {
+        // Arrow between adjacent steps in same row
+        html += `<span class="sys-arrow">${rowSteps[i-1].x < s.x ? '→' : '←'}</span>`;
+      }
+      html += `<div class="sys-box" data-step="${s.id}">
+        <div class="s-name">${s.name}</div>
+        <div class="s-count${hasCards?' has':''}">${hasCards ? cards.length+' 篇筆記' : '—'}</div>
+      </div>`;
+      // Sub-items
+      html += `<div class="sys-sub">`;
+      cards.forEach(c => {
+        html += `<span class="sys-sub-item"><span class="cat-dot" style="background:${c.cat.color}"></span>${esc(c.title)}</span>`;
+      });
+      html += `</div>`;
+    });
+    // Down arrow between rows (except last)
+    html += '</div>';
+    if (y < yMax) html += '<div class="sys-row"><span class="sys-arrow">↓</span></div>';
+  }
+  map.innerHTML = html;
+
+  // Click to toggle sub-items
+  map.querySelectorAll('.sys-box').forEach(box => {
+    box.addEventListener('click', function() {
+      this.classList.toggle('active');
+    });
+  });
+
+  // Document table
   const tbody = document.getElementById('docTable');
   tbody.innerHTML = DATA.documents.map(d => `
     <tr>
