@@ -164,8 +164,13 @@
   .sys-box .s-count.has{color:#0a0a0a;font-weight:500}
   .sys-arrow{font-size:10px;color:#c0c0c0;flex-shrink:0}
 
-  .sys-sub{display:none;width:100%;padding:6px 8px 2px;gap:4px;flex-wrap:wrap}
-  .sys-box.active + .sys-sub{display:flex}
+  .sys-sub{
+    display:none;position:absolute;top:100%;left:50%;transform:translateX(-50%);
+    background:#fff;border:1px solid #e0e0e0;border-radius:6px;padding:8px 10px;
+    gap:4px;flex-wrap:wrap;z-index:10;min-width:140px;max-width:360px;
+    box-shadow:0 4px 12px rgba(0,0,0,.08)
+  }
+  .sys-box.active .sys-sub{display:flex}
   .sys-sub-item{
     font-size:9px;padding:2px 8px;border-radius:10px;background:#f5f5f5;
     color:#6a6a6a;white-space:nowrap;cursor:default;
@@ -666,13 +671,11 @@ function renderArchitecture() {
       html += `<div class="sys-box" data-step="${s.id}">
         <div class="s-name">${s.name}</div>
         <div class="s-count${hasCards?' has':''}">${hasCards ? cards.length+' 篇筆記' : '—'}</div>
-      </div>`;
-      // Sub-items
-      html += `<div class="sys-sub">`;
+        <div class="sys-sub">`;
       cards.forEach(c => {
         html += `<span class="sys-sub-item"><span class="cat-dot" style="background:${c.cat.color}"></span>${esc(c.title)}</span>`;
       });
-      html += `</div>`;
+      html += `</div></div>`;
     });
     // Down arrow between rows (except last)
     html += '</div>';
