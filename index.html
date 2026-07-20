@@ -3,179 +3,160 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>法金實習 · 學習進度</title>
+<title>法金實習 · 學習儀表板</title>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
   *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
   body{
     font-family:'Space Grotesk',-apple-system,sans-serif;
     background:#fff;color:#0a0a0a;line-height:1.6;
-    padding:32px 24px;max-width:1200px;margin:0 auto
+    padding:28px 24px;max-width:1200px;margin:0 auto
   }
   @media(max-width:700px){body{padding:16px 12px}}
 
-  /* ── Header ── */
-  .header{margin-bottom:20px}
-  .header h1{font-size:24px;font-weight:600;letter-spacing:-.2px}
-  .header .sub{font-size:12px;color:#a0a0a0;margin-top:2px}
-  .header .date-tag{font-size:10px;color:#c0c0c0;text-transform:uppercase;letter-spacing:.5px;margin-top:8px}
+  .header{margin-bottom:16px}
+  .header h1{font-size:22px;font-weight:600;letter-spacing:-.2px}
+  .header .sub{font-size:11px;color:#a0a0a0;margin-top:2px}
+  .header .date-tag{font-size:9px;color:#c0c0c0;text-transform:uppercase;letter-spacing:.5px;margin-top:6px}
   .header .date-tag span{color:#0a0a0a;font-weight:500}
-  .header .edit-hint{font-size:10px;color:#d0d0d0;margin-top:2px}
 
-  /* ── Summary row ── */
-  .summary-row{display:flex;gap:12px;margin-bottom:28px;flex-wrap:wrap}
-  .summary-card{flex:1;min-width:100px;background:#f5f5f5;border-radius:6px;padding:16px 14px 12px}
-  .summary-card .num{font-size:28px;font-weight:600;line-height:1.1}
-  .summary-card .label{font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:#a0a0a0;margin-top:2px}
+  .summary-row{display:flex;gap:10px;margin-bottom:24px;flex-wrap:wrap}
+  .summary-card{flex:1;min-width:80px;background:#f5f5f5;border-radius:6px;padding:14px 12px 10px}
+  .summary-card .num{font-size:24px;font-weight:600;line-height:1.1}
+  .summary-card .label{font-size:9px;text-transform:uppercase;letter-spacing:.6px;color:#a0a0a0;margin-top:2px}
 
-  /* ── Tabs ── */
-  .tabs{display:flex;gap:2px;margin-bottom:0;overflow-x:auto;border-bottom:1px solid #e8e8e8;flex-wrap:nowrap}
-  .tab{
-    flex-shrink:0;padding:10px 16px;font-size:11px;font-weight:500;
-    text-transform:uppercase;letter-spacing:.5px;color:#a0a0a0;
-    cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;
-    user-select:none;white-space:nowrap
+  /* ── Filter Tabs ── */
+  .filters{display:flex;gap:4px;margin-bottom:20px;flex-wrap:wrap}
+  .filter{
+    padding:6px 14px;font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.5px;
+    border:1px solid #e0e0e0;border-radius:20px;cursor:pointer;background:#fff;color:#a0a0a0;
+    transition:all .15s;user-select:none;white-space:nowrap
   }
-  .tab:hover{color:#6a6a6a}
-  .tab.active{color:#0a0a0a;border-bottom-color:#0a0a0a}
+  .filter:hover{border-color:#d0d0d0;color:#6a6a6a}
+  .filter.active{background:#0a0a0a;color:#fff;border-color:#0a0a0a}
+  .filter .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:middle}
 
-  /* ── Q&A Sections ── */
-  .qa-section{display:none}
-  .qa-section.active{display:block}
-  .section-title{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.8px;color:#a0a0a0;margin-bottom:12px}
+  /* ── Card Grid ── */
+  .card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;margin-bottom:40px;min-height:120px}
+  @media(max-width:700px){.card-grid{grid-template-columns:1fr}}
 
-  /* ── Knowledge Graph ── */
-  .kg-wrap{background:#fafafa;border:1px solid #e8e8e8;border-radius:6px;padding:24px 16px;margin-bottom:36px;overflow-x:auto}
-  .kg{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:500px}
-  .kg-row{display:flex;align-items:center;justify-content:center;gap:6px;width:100%}
-  .kg-box{background:#fff;border:1px solid #e0e0e0;border-radius:4px;padding:8px 14px;font-size:11px;font-weight:500;text-align:center;flex-shrink:0}
-  .kg-arrow{font-size:12px;color:#c0c0c0;flex-shrink:0}
+  .card{
+    background:#fff;border:1px solid #e8e8e8;border-radius:8px;overflow:hidden;
+    transition:box-shadow .2s,transform .15s,border-color .15s;
+    cursor:default;position:relative
+  }
+  .card:hover{box-shadow:0 2px 12px rgba(0,0,0,.06);border-color:#d0d0d0}
+  .card.dragging{opacity:.5;transform:scale(.96)}
+  .card.drag-over{border-color:#0a0a0a;box-shadow:0 0 0 1px #0a0a0a}
+  .card.open{box-shadow:0 2px 16px rgba(0,0,0,.08)}
 
-  /* ── Document Table ── */
-  .dtable{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:36px}
-  .dtable th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:#a0a0a0;font-weight:500;padding:8px 10px 6px 10px;border-bottom:1px solid #e8e8e8}
-  .dtable td{padding:8px 10px;border-bottom:1px solid #f0f0f0;vertical-align:top}
+  .card-top{
+    height:4px;flex-shrink:0;
+    transition:height .15s
+  }
+  .card.open .card-top{height:4px}
+
+  .card-body{padding:14px 16px 12px}
+  .card-header{
+    display:flex;align-items:flex-start;justify-content:space-between;gap:8px;
+    cursor:grab;user-select:none
+  }
+  .card-header:active{cursor:grabbing}
+  .card-header .cat-badge{
+    font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:.4px;
+    padding:1px 7px;border-radius:10px;white-space:nowrap;flex-shrink:0;margin-top:1px
+  }
+  .card-header .card-title{
+    flex:1;font-size:13px;font-weight:600;line-height:1.4;color:#0a0a0a
+  }
+  .card-header .card-toggle{
+    font-size:10px;color:#c0c0c0;cursor:pointer;flex-shrink:0;padding:2px;
+    transition:transform .2s;user-select:none
+  }
+  .card.open .card-toggle{transform:rotate(180deg)}
+
+  .card-detail{display:none;margin-top:10px;padding-top:10px;border-top:1px solid #f0f0f0}
+  .card.open .card-detail{display:block}
+
+  .card-detail .qlabel{
+    font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:.5px;color:#a0a0a0;margin-bottom:3px
+  }
+  .card-detail .qtext{
+    font-size:12px;color:#6a6a6a;line-height:1.6;margin-bottom:10px;
+    padding:8px 10px;background:#fafafa;border-radius:4px;border-left:2px solid #e8e8e8
+  }
+  .card-detail .atext{
+    font-size:12px;color:#0a0a0a;line-height:1.7
+  }
+  .card-detail .drag-hint{
+    font-size:9px;color:#d0d0d0;text-align:right;margin-top:6px
+  }
+
+  .card-placeholder{
+    border:2px dashed #e0e0e0;border-radius:8px;background:#fafafa;
+    display:flex;align-items:center;justify-content:center;
+    font-size:11px;color:#c0c0c0;min-height:100px
+  }
+
+  /* ── Architecture ── */
+  .section-title{font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.7px;color:#a0a0a0;margin-bottom:10px}
+  .arch-section{margin-top:8px;padding-top:24px;border-top:1px solid #e8e8e8}
+  .kg-wrap{background:#fafafa;border:1px solid #e8e8e8;border-radius:6px;padding:20px 14px;margin-bottom:28px;overflow-x:auto}
+  .kg{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:460px}
+  .kg-row{display:flex;align-items:center;justify-content:center;gap:5px;width:100%}
+  .kg-box{background:#fff;border:1px solid #e0e0e0;border-radius:4px;padding:6px 12px;font-size:10px;font-weight:500;text-align:center;flex-shrink:0}
+  .kg-arrow{font-size:10px;color:#c0c0c0;flex-shrink:0}
+
+  .dtable{width:100%;border-collapse:collapse;font-size:11px;margin-bottom:28px}
+  .dtable th{text-align:left;font-size:9px;text-transform:uppercase;letter-spacing:.5px;color:#a0a0a0;font-weight:500;padding:6px 8px 4px 8px;border-bottom:1px solid #e8e8e8}
+  .dtable td{padding:6px 8px;border-bottom:1px solid #f0f0f0;vertical-align:top}
   .dtable tr:last-child td{border-bottom:none}
-  .doc-badge{display:inline-block;font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:.6px;padding:1px 7px;border-radius:8px}
+  .doc-badge{display:inline-block;font-size:8px;font-weight:500;text-transform:uppercase;letter-spacing:.5px;padding:1px 6px;border-radius:6px}
   .doc-badge.done{background:#f0f0f0;color:#0a0a0a;border:1px solid #e0e0e0}
   .doc-badge.active{background:#0a0a0a;color:#fff;border:1px solid #0a0a0a}
   .doc-badge.pending{background:#f5f5f5;color:#c0c0c0;border:1px solid #e8e8e8}
-  .tag{display:inline-block;font-size:9px;padding:1px 5px;border-radius:3px;background:#f5f5f5;color:#6a6a6a;margin:1px 1px}
-  .edit-status{
-    display:inline-flex;align-items:center;gap:4px;
-    font-size:9px;cursor:pointer;color:#c0c0c0;padding:2px 6px;border-radius:4px;
-    transition:all .15s;user-select:none
-  }
+  .tag{display:inline-block;font-size:8px;padding:1px 4px;border-radius:2px;background:#f5f5f5;color:#6a6a6a;margin:1px}
+  .edit-status{display:inline-flex;align-items:center;gap:3px;font-size:8px;cursor:pointer;color:#c0c0c0;padding:1px 5px;border-radius:3px;transition:all .12s;user-select:none}
   .edit-status:hover{background:#f0f0f0;color:#0a0a0a}
 
-  /* ── Q&A Sections ── */
-  .qa-section{display:none}
-  .qa-section.active{display:block}
-
-  /* ── Q&A Notebook ── */
-  .qa-header{margin-bottom:16px}
-  .qa-header h2{font-size:18px;font-weight:600}
-  .qa-header .qa-meta{font-size:11px;color:#a0a0a0;margin-top:2px}
-
-  .qa-add{
-    display:inline-flex;align-items:center;gap:6px;padding:8px 16px;
-    font-size:11px;font-weight:500;letter-spacing:.3px;
-    border:1px solid #e0e0e0;border-radius:6px;cursor:pointer;
-    background:#fff;color:#0a0a0a;user-select:none;
-    transition:background .12s,border-color .12s;margin-bottom:14px
-  }
-  .qa-add:hover{background:#f5f5f5;border-color:#0a0a0a}
-
-  .qa-card{
-    border:1px solid #e8e8e8;border-radius:6px;margin-bottom:10px;
-    transition:border-color .15s;overflow:hidden
-  }
-  .qa-card:hover{border-color:#d0d0d0}
-  .qa-card.open{border-color:#0a0a0a}
-
-  .qa-q{
-    display:flex;align-items:center;gap:10px;padding:10px 14px;
-    cursor:pointer;user-select:none;transition:background .12s
-  }
-  .qa-q:hover{background:#fafafa}
-  .qa-q .arrow{font-size:10px;color:#c0c0c0;transition:transform .2s;flex-shrink:0;width:14px;text-align:center}
-  .qa-card.open .qa-q .arrow{transform:rotate(90deg)}
-  .qa-q .q-input{
-    flex:1;font-family:'Space Grotesk',sans-serif;
-    font-size:13px;font-weight:500;line-height:1.4;
-    border:none;outline:none;background:transparent;color:#0a0a0a;
-    padding:2px 0;width:100%
-  }
-  .qa-q .q-input::placeholder{color:#d0d0d0;font-weight:400}
-  .qa-q .q-del{
-    font-size:11px;color:#c0c0c0;cursor:pointer;padding:2px 4px;border-radius:3px;
-    transition:color .12s,background .12s;flex-shrink:0;opacity:0
-  }
-  .qa-card:hover .qa-q .q-del{opacity:1}
-  .qa-q .q-del:hover{color:#a04040;background:#f5f0f0}
-
-  .qa-body{display:none;padding:0 14px 14px 38px;font-size:12px}
-  .qa-card.open .qa-body{display:block}
-
-  .qa-field{margin-top:8px}
-  .qa-field .field-label{
-    font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.5px;
-    color:#a0a0a0;margin-bottom:4px
-  }
-  .qa-field textarea{
-    width:100%;min-height:48px;font-family:'Space Grotesk',sans-serif;
-    font-size:12px;border:1px solid #e8e8e8;border-radius:4px;
-    padding:8px 10px;resize:vertical;outline:none;transition:border-color .15s
-  }
-  .qa-field textarea:focus{border-color:#0a0a0a}
-  .qa-field textarea.filled{border-color:#d0d0d0;background:#fafafa}
-
-  .qa-empty{padding:32px;text-align:center;color:#c0c0c0;font-size:12px;border:1px dashed #e8e8e8;border-radius:6px}
-
-  /* ── Quick Note ── */
-  .quick-note-wrap{margin-bottom:36px}
-  .quick-note-wrap h3{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.8px;color:#a0a0a0;margin-bottom:8px}
+  .quick-note-wrap{margin-bottom:20px}
+  .quick-note-wrap h3{font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.7px;color:#a0a0a0;margin-bottom:6px}
   .quick-note-wrap textarea{
-    width:100%;min-height:60px;font-family:'Space Grotesk',sans-serif;
-    font-size:12px;border:1px solid #e0e0e0;border-radius:4px;
-    padding:10px;resize:vertical;outline:none;transition:border-color .15s
+    width:100%;min-height:50px;font-family:'Space Grotesk',sans-serif;
+    font-size:11px;border:1px solid #e0e0e0;border-radius:4px;
+    padding:8px 10px;resize:vertical;outline:none;transition:border-color .15s
   }
   .quick-note-wrap textarea:focus{border-color:#0a0a0a}
 
-  /* ── Footer ── */
-  .footer{border-top:1px solid #e8e8e8;padding-top:14px;font-size:10px;color:#c0c0c0;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+  .footer{border-top:1px solid #e8e8e8;padding-top:12px;font-size:9px;color:#c0c0c0;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px}
   .footer a{color:#a0a0a0;text-decoration:none}
   .footer a:hover{color:#0a0a0a}
-  .footer .hint{font-size:9px;color:#d0d0d0}
 </style>
 </head>
 <body>
 
 <div class="header">
-  <h1>法金實習 · 學習進度</h1>
-  <div class="sub">法人金融部門 — 授信／徵信／風險管理</div>
+  <h1>法金實習 · 學習儀表板</h1>
+  <div class="sub">法人金融 — 授信／徵信／風險管理</div>
   <div class="date-tag"><span id="today"></span></div>
-  <div class="edit-hint">✎ 點擊答案直接編輯 · 編輯 data.json 可永久修改</div>
 </div>
 
-<!-- Summary -->
 <div class="summary-row">
   <div class="summary-card"><div class="num" id="doneCount">0</div><div class="label">已完成</div></div>
   <div class="summary-card"><div class="num" id="readingCount">0</div><div class="label">閱讀中</div></div>
   <div class="summary-card"><div class="num" id="pendingCount">6</div><div class="label">待開始</div></div>
-  <div class="summary-card"><div class="num" id="questionCount">0</div><div class="label">提問數</div></div>
-  <div class="summary-card"><div class="num" id="answeredCount">0</div><div class="label">已回答</div></div>
+  <div class="summary-card"><div class="num" id="noteCount">0</div><div class="label">筆記數</div></div>
 </div>
 
-<!-- Tabs -->
-<div class="tabs" id="tabBar"></div>
+<!-- Filter -->
+<div class="filters" id="filters"></div>
 
-<!-- Tab Content (Q&A only) -->
-<div id="tabContentArea"></div>
+<!-- Card Grid -->
+<div class="card-grid" id="cardGrid"></div>
 
-<!-- ─── Architecture (always visible at bottom) ─── -->
+<!-- Architecture -->
 <div class="arch-section">
-  <div class="section-title" style="margin-top:40px">核心概念關聯</div>
+  <div class="section-title">核心概念關聯</div>
   <div class="kg-wrap">
     <div class="kg">
       <div class="kg-row">
@@ -197,27 +178,25 @@
 
   <div class="quick-note-wrap">
     <h3>隨手筆記</h3>
-    <textarea id="quickNote" placeholder="打字記錄心得、疑問、重點摘要⋯（自動存於本機）"></textarea>
+    <textarea id="quickNote" placeholder="打字記錄心得、疑問、重點摘要⋯"></textarea>
   </div>
 </div>
 
-<!-- Footer -->
 <div class="footer">
   <span>法金實習學習管理系統</span>
   <span>
-    <a href="#" id="exportBtn">匯出備份</a> ·
-    <a href="#" id="importTrigger">匯入備份</a> ·
-    <a href="data.json" target="_blank">編輯 data.json</a>
+    <a href="#" id="exportBtn">匯出備份</a> · <a href="#" id="importTrigger">匯入備份</a> · <a href="data.json" target="_blank">編輯 data.json</a>
   </span>
-  <span class="hint">答案自動存於瀏覽器 · 點編輯 data.json 可永久寫入 data.json</span>
 </div>
 <input type="file" id="importFile" accept=".json" style="display:none">
 
 <script>
 // ═══════════════════════════════════════
-// DATA LAYER
+// DATA
 // ═══════════════════════════════════════
-let DATA = null;  // loaded from data.json
+let DATA = null;
+let activeFilter = 'all';
+let dragSrcId = null;
 
 async function loadData() {
   const r = await fetch('data.json?_=' + Date.now());
@@ -226,79 +205,64 @@ async function loadData() {
   render();
 }
 
-// ── localStorage save/restore ──
 function mergeSaved() {
   try {
     const raw = localStorage.getItem('fjData');
     if (!raw) return;
-    const saved = JSON.parse(raw);
-    if (saved.documents && DATA.documents) {
-      DATA.documents.forEach((doc,i) => {
-        const sd = saved.documents[i];
-        if (!sd) return;
-        if (sd.status) doc.status = sd.status;
-        if (sd.questions && doc.questions) {
-          // Merge existing questions by index, append new ones
-          sd.questions.forEach((sq,j) => {
-            if (j < doc.questions.length) {
-              if (sq.q !== undefined) doc.questions[j].q = sq.q;
-              if (sq.ans !== undefined) doc.questions[j].ans = sq.ans;
-            } else {
-              doc.questions.push({ q: sq.q || '', ans: sq.ans || '' });
-            }
-          });
-        }
+    const s = JSON.parse(raw);
+    if (s.documents) DATA.documents.forEach((d,i) => {
+      const sd = s.documents[i];
+      if (!sd) return;
+      if (sd.status) d.status = sd.status;
+    });
+    // Restore card order
+    if (s.cardOrder && DATA.noteCategories) {
+      let allItems = [];
+      DATA.noteCategories.forEach(c => {
+        c.items.forEach(item => { allItems.push({ cat: c.name, item }); });
       });
-    }
-    if (saved.generalQuestions && DATA.generalQuestions) {
-      saved.generalQuestions.forEach((sq,i) => {
-        if (i < DATA.generalQuestions.length) {
-          if (sq.q !== undefined) DATA.generalQuestions[i].q = sq.q;
-          if (sq.ans !== undefined) DATA.generalQuestions[i].ans = sq.ans;
-        } else {
-          DATA.generalQuestions.push({ q: sq.q || '', ans: sq.ans || '' });
-        }
+      const ordered = [];
+      s.cardOrder.forEach(id => {
+        const [catIdx, itemIdx] = id.split('-').map(Number);
+        const cat = DATA.noteCategories[catIdx];
+        if (cat && cat.items[itemIdx]) ordered.push({ cat: cat.name, item: cat.items[itemIdx] });
       });
+      // Rebuild items in ordered sequence
+      if (ordered.length === allItems.length) {
+        let used = new Set();
+        DATA.noteCategories.forEach(c => { c.items = []; });
+        ordered.forEach(({ cat, item }) => {
+          const c = DATA.noteCategories.find(cc => cc.name === cat);
+          if (c) { c.items.push(item); }
+        });
+      }
     }
-    if (saved.milestones && DATA.milestones) {
-      DATA.milestones.forEach((m,i) => {
-        if (saved.milestones[i] !== undefined) m.done = saved.milestones[i].done;
-      });
-    }
-    if (saved.quickNote !== undefined) DATA._quickNote = saved.quickNote;
+    if (s.quickNote !== undefined) DATA._quickNote = s.quickNote;
   } catch(e) {}
 }
 
 function saveToLocal() {
   try {
+    const cards = document.querySelectorAll('.card');
+    const order = Array.from(cards).map(c => c.dataset.key);
     const obj = {
-      documents: DATA.documents.map(d => ({
-        status: d.status,
-        questions: d.questions.map(q => ({ q: q.q, ans: q.ans }))
-      })),
-      generalQuestions: DATA.generalQuestions.map(q => ({ q: q.q, ans: q.ans })),
+      documents: DATA.documents.map(d => ({ status: d.status })),
+      cardOrder: order,
       quickNote: document.getElementById('quickNote')?.value || ''
     };
     localStorage.setItem('fjData', JSON.stringify(obj));
   } catch(e) {}
 }
 
-// ── Export/Import ──
 function exportBackup() {
   const obj = {
     exported: new Date().toISOString(),
-    documents: DATA.documents.map(d => ({
-      status: d.status,
-      questions: d.questions.map(q => ({ q: q.q, ans: q.ans }))
-    })),
-    generalQuestions: DATA.generalQuestions.map(q => ({ q: q.q, ans: q.ans })),
+    documents: DATA.documents.map(d => ({ status: d.status })),
     quickNote: document.getElementById('quickNote')?.value || ''
   };
   const blob = new Blob([JSON.stringify(obj, null, 2)], {type:'application/json'});
-  const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  a.href = url; a.download = `fj-backup-${Date.now()}.json`; a.click();
-  URL.revokeObjectURL(url);
+  a.href = URL.createObjectURL(blob); a.download = `fj-backup-${Date.now()}.json`; a.click();
 }
 
 function importBackup(file) {
@@ -306,32 +270,13 @@ function importBackup(file) {
   reader.onload = function(e) {
     try {
       const d = JSON.parse(e.target.result);
-      if (!d.documents) { alert('無效的備份檔案'); return; }
+      if (!d.documents) { alert('無效的備份'); return; }
       DATA.documents.forEach((doc,i) => {
         const sd = d.documents[i];
-        if (!sd) return;
-        if (sd.status) doc.status = sd.status;
-        if (sd.questions) sd.questions.forEach((sq,j) => {
-          if (j < doc.questions.length) {
-            if (sq.q !== undefined) doc.questions[j].q = sq.q;
-            if (sq.ans !== undefined) doc.questions[j].ans = sq.ans;
-          } else {
-            doc.questions.push({ q: sq.q || '', ans: sq.ans || '' });
-          }
-        });
-      });
-      if (d.generalQuestions) d.generalQuestions.forEach((sq,i) => {
-        if (i < DATA.generalQuestions.length) {
-          if (sq.q !== undefined) DATA.generalQuestions[i].q = sq.q;
-          if (sq.ans !== undefined) DATA.generalQuestions[i].ans = sq.ans;
-        } else {
-          DATA.generalQuestions.push({ q: sq.q || '', ans: sq.ans || '' });
-        }
+        if (sd && sd.status) doc.status = sd.status;
       });
       if (d.quickNote !== undefined) DATA._quickNote = d.quickNote;
-      saveToLocal();
-      render();
-      alert('匯入完成！');
+      saveToLocal(); render(); alert('匯入完成！');
     } catch(e) { alert('匯入失敗：' + e.message); }
   };
   reader.readAsText(file);
@@ -343,11 +288,9 @@ function importBackup(file) {
 function render() {
   renderHeader();
   renderSummary();
-  renderTabs();
-  renderQATabs();
+  renderFilters();
+  renderCards();
   renderArchitecture();
-  restoreTab();
-  saveToLocal();
 }
 
 function renderHeader() {
@@ -358,144 +301,191 @@ function renderHeader() {
 
 function renderSummary() {
   const docs = DATA.documents;
-  const done = docs.filter(d => d.status === 'done').length;
-  const reading = docs.filter(d => d.status === 'reading').length;
-  const pending = docs.filter(d => d.status === 'pending').length;
-  const allQ = [...DATA.documents.flatMap(d => d.questions), ...DATA.generalQuestions];
-  const answered = allQ.filter(q => q.ans.trim()).length;
-  document.getElementById('doneCount').textContent = done;
-  document.getElementById('readingCount').textContent = reading;
-  document.getElementById('pendingCount').textContent = pending;
-  document.getElementById('questionCount').textContent = allQ.length;
-  document.getElementById('answeredCount').textContent = answered;
+  document.getElementById('doneCount').textContent = docs.filter(d=>d.status==='done').length;
+  document.getElementById('readingCount').textContent = docs.filter(d=>d.status==='reading').length;
+  document.getElementById('pendingCount').textContent = docs.filter(d=>d.status==='pending').length;
+  let total = 0;
+  DATA.noteCategories.forEach(c => total += c.items.length);
+  document.getElementById('noteCount').textContent = total;
 }
 
-function renderTabs() {
-  const bar = document.getElementById('tabBar');
-  let html = '';
-  DATA.documents.forEach(d => {
-    html += `<div class="tab${d.id===1?' active':''}" data-tab="doc${d.id}">${d.short}</div>`;
+// ── Filters ──
+function renderFilters() {
+  const bar = document.getElementById('filters');
+  let html = `<div class="filter ${activeFilter==='all'?'active':''}" data-filter="all">全部</div>`;
+  DATA.noteCategories.forEach((c, i) => {
+    html += `<div class="filter ${activeFilter===c.name?'active':''}" data-filter="${c.name}">
+      <span class="dot" style="background:${c.color}"></span>${c.short}
+    </div>`;
   });
-  html += '<div class="tab" data-tab="general">綜合</div>';
   bar.innerHTML = html;
 
-  bar.querySelectorAll('.tab').forEach(el => {
+  bar.querySelectorAll('.filter').forEach(el => {
     el.addEventListener('click', function() {
-      bar.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      bar.querySelectorAll('.filter').forEach(f => f.classList.remove('active'));
       this.classList.add('active');
-      document.querySelectorAll('#tabContentArea > .qa-section').forEach(s => s.classList.remove('active'));
-      const id = 'qa-' + this.dataset.tab;
-      const target = document.getElementById(id);
-      if (target) target.classList.add('active');
-      localStorage.setItem('fjActiveTab', this.dataset.tab);
+      activeFilter = this.dataset.filter;
+      renderCards();
     });
   });
 }
 
-function restoreTab() {
-  const saved = localStorage.getItem('fjActiveTab') || 'doc1';
-  const tab = document.querySelector(`.tab[data-tab="${saved}"]`);
-  if (tab) tab.click();
-}
-
-// ── Q&A Tabs ──
-function renderQATabs() {
-  const area = document.getElementById('tabContentArea');
-  area.innerHTML = '';
-  DATA.documents.forEach(doc => {
-    const div = document.createElement('div');
-    div.className = 'qa-section' + (doc.id === 1 ? ' active' : '');
-    div.id = 'qa-doc' + doc.id;
-    div.innerHTML = buildQAContent(doc.name, doc.questions, 'doc' + doc.id);
-    area.appendChild(div);
-  });
-  const genDiv = document.createElement('div');
-  genDiv.className = 'qa-section';
-  genDiv.id = 'qa-general';
-  genDiv.innerHTML = buildQAContent('綜合提問', DATA.generalQuestions, 'general');
-  area.appendChild(genDiv);
-
-  // Event delegation per section
-  area.querySelectorAll('.qa-section').forEach(section => {
-    section.addEventListener('click', function(e) {
-      const target = e.target;
-      if (target.classList.contains('qa-add')) {
-        const prefix = target.dataset.prefix;
-        const [type, id] = prefix === 'general' ? ['general', 'general'] : ['doc', prefix.replace('doc','')];
-        const arr = type === 'general' ? DATA.generalQuestions : DATA.documents.find(d => d.id === parseInt(id)).questions;
-        arr.push({ q: '', ans: '' });
-        saveToLocal(); render(); return;
-      }
-      if (target.classList.contains('q-del')) {
-        if (!confirm('刪除此提問？')) return;
-        const idx = parseInt(target.dataset.idx);
-        const c = target.dataset.ctx;
-        const arr = c === 'general' ? DATA.generalQuestions : DATA.documents.find(d => d.id === parseInt(c)).questions;
-        arr.splice(idx, 1);
-        saveToLocal(); render(); return;
-      }
-      const card = target.closest('.qa-card');
-      if (card && !target.closest('textarea') && !target.closest('.q-input')) {
-        card.classList.toggle('open');
-      }
-    });
-    section.addEventListener('input', function(e) {
-      const ta = e.target;
-      if (ta.tagName !== 'TEXTAREA' && ta.tagName !== 'INPUT') return;
-      const idx = parseInt(ta.dataset.idx);
-      const c = ta.dataset.ctx;
-      const arr = c === 'general' ? DATA.generalQuestions : DATA.documents.find(d => d.id === parseInt(c)).questions;
-      if (ta.dataset.field === 'q') arr[idx].q = ta.value;
-      if (ta.dataset.field === 'ans') {
-        arr[idx].ans = ta.value;
-        ta.classList.toggle('filled', !!ta.value.trim());
-      }
-      saveToLocal();
-      renderSummary();
+// ── Cards ──
+function renderCards() {
+  const grid = document.getElementById('cardGrid');
+  let allItems = [];
+  DATA.noteCategories.forEach((cat, ci) => {
+    cat.items.forEach((item, ii) => {
+      allItems.push({ key: `${ci}-${ii}`, cat, item });
     });
   });
-}
 
-function buildQAContent(title, questions, prefix) {
-  const ctx = prefix === 'general' ? 'general' : prefix.replace('doc','');
-  let html = `<div class="qa-header">
-    <h2>${title}</h2>
-    <div class="qa-meta">${questions.length} 題提問</div>
-  </div>
-  <div class="qa-add" data-prefix="${prefix}">＋ 新增提問</div>`;
+  const filtered = activeFilter === 'all' ? allItems : allItems.filter(x => x.cat.name === activeFilter);
 
-  if (!questions || questions.length === 0) {
-    html += `<div class="qa-empty">還沒有提問，點擊上方「＋ 新增提問」開始</div>`;
-  } else {
-    questions.forEach((q, i) => {
-      const open = q.ans.trim() ? ' open' : '';
-      const filled = q.ans.trim() ? 'filled' : '';
-      html += `<div class="qa-card${open}">
-        <div class="qa-q">
-          <span class="arrow">▶</span>
-          <input class="q-input" type="text" value="${esc(q.q)}" placeholder="輸入你的問題⋯" data-idx="${i}" data-ctx="${ctx}" data-field="q" autocomplete="off">
-          <span class="q-del" data-idx="${i}" data-ctx="${ctx}">✕</span>
-        </div>
-        <div class="qa-body">
-          <div class="qa-field">
-            <div class="field-label">📝 我的筆記</div>
-            <textarea class="${filled}" data-idx="${i}" data-ctx="${ctx}" data-field="ans" placeholder="寫下你的答案或心得⋯">${esc(q.ans)}</textarea>
-          </div>
-        </div>
-      </div>`;
-    });
+  if (filtered.length === 0) {
+    grid.innerHTML = '<div class="card-placeholder">此分類尚無筆記</div>';
+    return;
   }
-  return html;
+
+  grid.innerHTML = filtered.map(({ key, cat, item }) => `
+    <div class="card" draggable="true" data-key="${key}" data-cat="${cat.name}">
+      <div class="card-top" style="background:${cat.color}"></div>
+      <div class="card-body">
+        <div class="card-header">
+          <span class="cat-badge" style="background:${cat.color}15;color:${cat.color}">${cat.short}</span>
+          <span class="card-title">${esc(item.title)}</span>
+          <span class="card-toggle">▼</span>
+        </div>
+        <div class="card-detail">
+          <div class="qlabel">💬 提問</div>
+          <div class="qtext">${esc(item.question)}</div>
+          <div class="qlabel">📝 解析</div>
+          <div class="atext">${esc(item.answer)}</div>
+          <div class="drag-hint">↕ 拖曳可排序</div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  // Card expand/collapse
+  grid.querySelectorAll('.card .card-header').forEach(hdr => {
+    hdr.addEventListener('click', function(e) {
+      if (e.target.closest('.card-toggle') || e.target.closest('.card-title') || e.target.closest('.cat-badge')) {
+        this.closest('.card').classList.toggle('open');
+      }
+    });
+  });
+  // Toggle button
+  grid.querySelectorAll('.card .card-toggle').forEach(btn => {
+    btn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      this.closest('.card').classList.toggle('open');
+    });
+  });
+
+  // Drag & Drop
+  initDragDrop(grid);
+
+  saveToLocal();
+}
+
+// ── Drag & Drop ──
+function initDragDrop(grid) {
+  let dragEl = null;
+
+  grid.querySelectorAll('.card[draggable]').forEach(card => {
+    card.addEventListener('dragstart', function(e) {
+      dragEl = this;
+      this.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', this.dataset.key);
+    });
+
+    card.addEventListener('dragend', function() {
+      this.classList.remove('dragging');
+      grid.querySelectorAll('.card').forEach(c => c.classList.remove('drag-over'));
+      dragEl = null;
+      saveToLocal();
+    });
+
+    card.addEventListener('dragover', function(e) {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      if (this !== dragEl) {
+        grid.querySelectorAll('.card').forEach(c => c.classList.remove('drag-over'));
+        this.classList.add('drag-over');
+      }
+    });
+
+    card.addEventListener('dragleave', function() {
+      this.classList.remove('drag-over');
+    });
+
+    card.addEventListener('drop', function(e) {
+      e.preventDefault();
+      this.classList.remove('drag-over');
+      if (dragEl && this !== dragEl) {
+        const all = Array.from(grid.querySelectorAll('.card'));
+        const fromIdx = all.indexOf(dragEl);
+        const toIdx = all.indexOf(this);
+        if (fromIdx < toIdx) {
+          this.parentNode.insertBefore(dragEl, this.nextSibling);
+        } else {
+          this.parentNode.insertBefore(dragEl, this);
+        }
+        // Persist new order to DATA model
+        persistCardOrder(grid);
+      }
+    });
+  });
+
+  // Allow drop on empty grid area
+  grid.addEventListener('dragover', e => e.preventDefault());
+  grid.addEventListener('drop', function(e) {
+    if (!dragEl) return;
+    const all = Array.from(grid.querySelectorAll('.card'));
+    const last = all[all.length - 1];
+    if (last && dragEl !== last) {
+      last.parentNode.insertBefore(dragEl, last.nextSibling);
+      persistCardOrder(grid);
+    }
+  });
+}
+
+function persistCardOrder(grid) {
+  const cards = Array.from(grid.querySelectorAll('.card'));
+  // Rebuild noteCategories items in display order
+  const newOrder = [];
+  cards.forEach(card => {
+    const [catIdx, itemIdx] = card.dataset.key.split('-').map(Number);
+    const cat = DATA.noteCategories[catIdx];
+    if (cat && cat.items[itemIdx]) {
+      newOrder.push({ cat: cat.name, item: cat.items[itemIdx] });
+    }
+  });
+
+  if (newOrder.length > 0) {
+    // Check we have all items
+    let total = 0;
+    DATA.noteCategories.forEach(c => total += c.items.length);
+    if (newOrder.length === total) {
+      DATA.noteCategories.forEach(c => { c.items = []; });
+      newOrder.forEach(({ cat, item }) => {
+        const c = DATA.noteCategories.find(cc => cc.name === cat);
+        if (c) c.items.push(item);
+      });
+    }
+  }
+  saveToLocal();
 }
 
 function esc(s) {
   if (!s) return '';
-  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
-// ── Architecture (bottom section) ──
+// ── Architecture ──
 function renderArchitecture() {
-  // Doc table
   const tbody = document.getElementById('docTable');
   tbody.innerHTML = DATA.documents.map(d => `
     <tr>
@@ -516,12 +506,10 @@ function renderArchitecture() {
     el.addEventListener('click', function() {
       const doc = DATA.documents.find(d => d.id === parseInt(this.dataset.doc));
       if (doc) doc.status = this.dataset.status;
-      saveToLocal();
-      render();
+      saveToLocal(); render();
     });
   });
 
-  // Quick note
   const ta = document.getElementById('quickNote');
   if (DATA._quickNote) ta.value = DATA._quickNote;
   ta.addEventListener('input', function() {
@@ -535,14 +523,12 @@ function renderArchitecture() {
 // ═══════════════════════════════════════
 document.addEventListener('DOMContentLoaded', function() {
   loadData();
-  document.getElementById('exportBtn').addEventListener('click', function(e) {
-    e.preventDefault(); exportBackup();
-  });
-  document.getElementById('importTrigger').addEventListener('click', function(e) {
+  document.getElementById('exportBtn').addEventListener('click', e => { e.preventDefault(); exportBackup(); });
+  document.getElementById('importTrigger').addEventListener('click', e => {
     e.preventDefault();
     document.getElementById('importFile').click();
   });
-  document.getElementById('importFile').addEventListener('change', function(e) {
+  document.getElementById('importFile').addEventListener('change', function() {
     if (this.files[0]) importBackup(this.files[0]);
     this.value = '';
   });
